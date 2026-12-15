@@ -1,8 +1,8 @@
 
 from django.contrib.auth.models import User
 from django.shortcuts import get_object_or_404, redirect, render
-from .forms import ProfileForm
-from .models import Profile
+from .forms import ProfileForm, PostForm
+from .models import Profile, Post
 
 # Create your views here.
 
@@ -61,5 +61,60 @@ def profile_delete(request, pk):
               return redirect("user_list")
        context = {"profile": profile}
        return render(request, "tutorialapp/profile_delete.html", context)
+
+
+def post_list(request):
+    # select_related("author") loads each post's author
+    # in the same database query
+    posts = Post.objects.select_related("author")
+    context = {"posts": posts}
+    return render(request, "tutorialapp/post_list.html", context)
+
+
+def user_posts(request, user_id):
+    author = get_object_or_404(User, pk=user_id)
+    posts = author.posts.all()  # reverse access
+    context = {"author": author, "posts": posts}
+    return render(request, "tutorialapp/user_posts.html", context)
+
+
+def post_detail(request, pk):
+    post = get_object_or_404(Post, pk=pk)
+    context = {"post": post}
+    return render(request, "tutorialapp/post_detail.html", context)
+
+
+def post_create(request, user_id):
+    author = get_object_or_404(User, pk=user_id)
+    if request.method == "POST":
+        form = PostForm(request.POST)
+        if form.is_valid():
+            post = form.save(commit=False)  # not saved yet
+            post.author = author          # set the foreign key
+            post.save()
+            return redirect("post_detail", pk=post.pk)
+    else:
+        form = PostForm()
+
+    context = {"form": form, "action": "Write", "author": author}
+    return render(request, "tutorialapp/post_form.html", context)
+
+
+def post_update(request, pk):
+    post = get_object_or_404(Post, pk=pk)
+    if request.method == "POST":
+        form = PostForm(request.POST, instance=post)
+        if form.is_valid():
+            form.save()
+            return redirect("post_detail", pk=post.pk)
+    else:
+        form = PostForm(instance=post)
+
+    context = {
+        "form": form,
+        "action": "Update",
+        "author": post.author,
+    }
+    return render(request, "tutorialapp/post_form.html", context)
 
 

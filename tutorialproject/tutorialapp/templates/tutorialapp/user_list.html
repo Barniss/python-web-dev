@@ -8,6 +8,7 @@
         <th>Username</th>
         <th>Email</th>
         <th>Profile</th>
+        <th>Posts</th>
     </tr>
 {% for u in users %}
 <tr>
@@ -20,6 +21,9 @@
         &#10007; <a href=" {% url 'profile_create' u.id %} ">Create</a>
         {% endif %}
     </td>    
+    <td>
+    <a href="{% url 'user_posts' u.id %}">{{ u.posts.count }} post(s)</a>
+    </td>
 
     </tr>
     {% empty %}

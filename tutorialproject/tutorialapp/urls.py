@@ -10,4 +10,19 @@ urlpatterns = [
        path("profile/<int:pk>/", views.profile_detail, name="profile_detail"),
        path("profile/<int:pk>/update/",  views.profile_update, name="profile_update"),
        path("profile/<int:pk>/delete/",  views.profile_delete, name="profile_delete"),
+           # All posts, newest first
+    path("posts/", views.post_list, name="post_list"),
+
+    # One user's posts
+    path("users/<int:user_id>/posts/", views.user_posts, name="user_posts"),
+
+    # Write a post for a given user
+    path("users/<int:user_id>/posts/add/", views.post_create, name="post_create"),
+
+    # Read one post
+    path("posts/<int:pk>/", views.post_detail, name="post_detail"),
+
+    # Update one post
+    path("posts/<int:pk>/edit/", views.post_update, name="post_update"),
+
 ]

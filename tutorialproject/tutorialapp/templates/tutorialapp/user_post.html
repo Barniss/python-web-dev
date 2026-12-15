@@ -1,0 +1,27 @@
+{% extends "tutorialapp/base.html" %}
+
+{% block title %}Posts by {{ author.username }}{% endblock %}
+
+{% block content %}
+<h1>Posts by {{ author.username }}</h1>
+
+<p>
+    <a href="{% url 'post_create' user_id=author.id %}">Write a post</a>
+</p>
+
+{% if posts %}
+<ul>
+    {% for post in posts %}
+    <li>
+        <a href="{% url 'post_detail' pk=post.pk %}">{{ post.title }}</a>
+        — {{ post.created_at|date:"Y-m-d H:i" }}
+        <p>{{ post.content|truncatewords:20 }}</p>
+    </li>
+    {% endfor %}
+</ul>
+{% else %}
+<p>{{ author.username }} has no posts yet.</p>
+{% endif %}
+
+<p><a href="{% url 'post_list' %}">Back to all posts</a></p>
+{% endblock %}
