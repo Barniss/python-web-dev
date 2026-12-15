@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <title>{% block title %}My App{% endblock %}</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 2rem;
+        }
+
+        table {
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            border: 1px solid #ccc;
+            padding: 6px 10px;
+        }
+
+        nav a {
+            margin-right: 1rem;
+        }
+    </style>
+</head>
+
+<body>
+    <nav>
+        <a href="{% url 'home' %}">Home</a>
+        <a href="{% url 'user_list' %}">Users</a>
+        <a href="{% url 'admin:index' %}">Admin</a>
+
+    </nav>
+    <hr>
+    {% extends "myapp/base.html" %}
+    {% block title %}Profile{% endblock %}
+    {% block content %}
+    <h2>Profile details</h2>
+    <p><strong>User:</strong> {{ profile.user.username }}</p>
+    <p><strong>Bio:</strong> {{ profile.bio }}</p>
+    <p><strong>Location:</strong> {{ profile.location }}</p>
+    <p><strong>Birth date:</strong> {{ profile.birth_date }}</p>
+    
+    <a href="{% url 'profile_update' profile.pk %}">Edit</a> |
+    <a href="{% url 'profile_delete' profile.pk %}">Delete</a> |
+    <a href="{% url 'user_list' %}">Back to users</a>
+    {% endblock %}
+
+</body>
+
+</html>
