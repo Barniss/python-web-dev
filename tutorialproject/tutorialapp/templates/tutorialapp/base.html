@@ -24,6 +24,48 @@
         nav a {
             margin-right: 1rem;
         }
+
+        .button {
+            display: inline-block;
+            padding: 8px 14px;
+            border-radius: 4px;
+            background: #0b5ed7;
+            color: #fff;
+            text-decoration: none;
+        }
+
+        .button:hover {
+            background: #094db1;
+        }
+
+        .post {
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            padding: 12px 16px;
+            margin-bottom: 1rem;
+            overflow-wrap: anywhere;
+        }
+
+        /* title on the left, author on the right */
+        .post-header {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .post-title {
+            font-weight: bold;
+        }
+
+        /* stop a long title from squashing the author name */
+        .post-author {
+            flex-shrink: 0;
+            max-width: 40%;
+        }
+
+        .post-text {
+            margin: 10px 0 0;
+        }
     </style>
 </head>
 
@@ -32,7 +74,7 @@
         <a href="{% url 'home' %}">Home</a>
         <a href="{% url 'user_list' %}">Users</a>
         <a href="{% url 'admin:index' %}">Admin</a>
-
+        <a href="{% url 'post_list' %}">Posts</a>
     </nav>
     <hr>
     {% block content %}{% endblock %}

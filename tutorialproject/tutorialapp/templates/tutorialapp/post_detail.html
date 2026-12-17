@@ -1,0 +1,30 @@
+{% extends "tutorialapp/base.html" %}
+
+{% block title %}{{ post.title }}{% endblock %}
+
+{% block content %}
+<h1>{{ post.title }}</h1>
+
+<p>
+    By
+    <a href="{% url 'user_posts' user_id=post.author.id %}">
+        {{ post.author.username }}
+    </a>
+    — {{ post.created_at|date:"Y-m-d H:i" }}
+</p>
+
+<div>
+    {{ post.content|linebreaks }}
+</div>
+
+<p>
+    <a href="{% url 'post_update' pk=post.pk %}">Edit</a> |
+    <a href="{% url 'user_posts' user_id=post.author.id %}">
+        Back to {{ post.author.username }}'s posts
+    </a> |
+    <a href="{% url 'post_list' %}">All posts</a>
+</p>
+
+{# The PDF mentions delete on page 3 but does not include a post_delete view/URL. #}
+{# Add a delete form here once you implement that view. #}
+{% endblock %}
