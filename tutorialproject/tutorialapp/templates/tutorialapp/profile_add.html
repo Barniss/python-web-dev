@@ -1,0 +1,21 @@
+{% extends "tutorialapp/base.html" %}
+
+{% block title %}Create profile{% endblock %}
+
+{% block content %}
+<h2>Create profile</h2>
+
+<form method="post">
+    {% csrf_token %}
+
+    <h3>Account</h3>
+    {{ user_form.as_p }}
+
+    <h3>Profile</h3>
+    {{ profile_form.as_p }}
+
+    <button type="submit">Create</button>
+</form>
+
+<p><a href="{% url 'user_list' %}">Back to users</a></p>
+{% endblock %}

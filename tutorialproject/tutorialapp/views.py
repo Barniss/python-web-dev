@@ -1,7 +1,8 @@
 
 from django.contrib.auth.models import User
+from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
-from .forms import ProfileForm, PostForm
+from .forms import ProfileForm, PostForm, PostWithAuthorForm, UserCreateForm
 from .models import Profile, Post
 
 # Create your views here.
@@ -15,6 +16,26 @@ def user_list(request):
        users = User.objects.select_related("profile")
        users = users.order_by("username")
        return render(request, "tutorialapp/user_list.html", {"users": users})
+
+def profile_add(request):
+    # a profile must belong to a user, so this page
+    # creates the user and their profile together
+    if request.method == "POST":
+        user_form = UserCreateForm(request.POST)
+        profile_form = ProfileForm(request.POST)
+        if user_form.is_valid() and profile_form.is_valid():
+            with transaction.atomic():  # save both, or neither
+                user = user_form.save()
+                profile = profile_form.save(commit=False)  # not saved yet
+                profile.user = user                        # link to the user
+                profile.save()
+            return redirect("profile_detail", pk=profile.pk)
+    else:
+        user_form = UserCreateForm()
+        profile_form = ProfileForm()
+
+    context = {"user_form": user_form, "profile_form": profile_form}
+    return render(request, "tutorialapp/profile_add.html", context)
 
 def profile_create(request, user_id):
        user = get_object_or_404(User, pk=user_id)
@@ -100,6 +121,20 @@ def post_create(request, user_id):
     return render(request, "tutorialapp/post_form.html", context)
 
 
+def post_add(request):
+    # like post_create, but the author is chosen in the form
+    if request.method == "POST":
+        form = PostWithAuthorForm(request.POST)
+        if form.is_valid():
+            post = form.save()
+            return redirect("post_detail", pk=post.pk)
+    else:
+        form = PostWithAuthorForm()
+
+    context = {"form": form, "action": "Create"}
+    return render(request, "tutorialapp/post_form.html", context)
+ 
+    
 def post_update(request, pk):
     post = get_object_or_404(Post, pk=pk)
     if request.method == "POST":
