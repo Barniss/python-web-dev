@@ -1,0 +1,26 @@
+{% extends "tutorialapp/base.html" %}
+
+{% block title %}{{ action }} Post{% endblock %}
+
+{% block content %}
+<h1>{{ action }} Post</h1>
+
+{% if author %}
+<p>Author: {{ author.username }}</p>
+{% endif %}
+
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">{{ action }}</button>
+</form>
+
+<p>
+    {% if author %}
+    <a href="{% url 'user_posts' user_id=author.id %}">
+        Back to {{ author.username }}'s posts
+    </a> |
+    {% endif %}
+    <a href="{% url 'post_list' %}">Back to all posts</a>
+</p>
+{% endblock %}
