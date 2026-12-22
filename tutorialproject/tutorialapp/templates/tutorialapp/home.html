@@ -1,8 +1,237 @@
 {% extends "tutorialapp/base.html" %}
-{% block title %}Homepage{% endblock %}
-{% block content %}
-    HELLO DJANGO
-{% endblock %}
-</body>
+{% block title %}Home - University Clubs{% endblock %}
 
-</html>
+{% block content %}
+<style>
+    .hero {
+        background: linear-gradient(135deg, #0a3d91, #1e6bff);
+        color: #ffffff;
+        padding: 3.5rem 2rem;
+        border-radius: 12px;
+        text-align: center;
+        margin-bottom: 2.5rem;
+    }
+
+    .hero h1 { font-size: 2.3rem; margin-bottom: 0.5rem; }
+    .hero p { font-size: 1.1rem; opacity: 0.9; margin-bottom: 1.5rem; }
+
+    .search-box {
+        display: flex;
+        justify-content: center;
+        gap: 0.5rem;
+        max-width: 520px;
+        margin: 0 auto;
+    }
+
+    .search-box input {
+        flex: 1;
+        padding: 0.75rem 1rem;
+        border: none;
+        border-radius: 6px;
+        font-size: 1rem;
+    }
+
+    .search-box button {
+        background: #ffffff;
+        color: #0a3d91;
+        border: none;
+        padding: 0.75rem 1.5rem;
+        border-radius: 6px;
+        font-weight: bold;
+        cursor: pointer;
+    }
+
+    .stats {
+        display: flex;
+        justify-content: center;
+        gap: 1.5rem;
+        flex-wrap: wrap;
+        margin-bottom: 2.5rem;
+    }
+
+    .stat-card {
+        background: #ffffff;
+        border: 1px solid #d6e4fb;
+        border-radius: 10px;
+        padding: 1.2rem 2rem;
+        text-align: center;
+        min-width: 150px;
+        box-shadow: 0 2px 6px rgba(10, 61, 145, 0.06);
+    }
+
+    .stat-card h3 {
+        color: #0a3d91;
+        font-size: 1.8rem;
+    }
+
+    .stat-card span { color: #5a6b8a; font-size: 0.9rem; }
+
+    .section-title {
+        color: #0a3d91;
+        font-size: 1.5rem;
+        margin-bottom: 1rem;
+        border-left: 5px solid #1e6bff;
+        padding-left: 0.7rem;
+    }
+
+    .categories {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.8rem;
+        margin-bottom: 2.5rem;
+    }
+
+    .category-chip {
+        background: #ffffff;
+        border: 1px solid #c9d9f2;
+        padding: 0.6rem 1.2rem;
+        border-radius: 30px;
+        text-decoration: none;
+        color: #0a3d91;
+        font-weight: 600;
+    }
+
+    .category-chip:hover {
+        background: #0a3d91;
+        color: #ffffff;
+    }
+
+    .club-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        gap: 1.2rem;
+        margin-bottom: 2.5rem;
+    }
+
+    .club-card {
+        background: #ffffff;
+        border: 1px solid #d6e4fb;
+        border-radius: 10px;
+        padding: 1.2rem;
+        box-shadow: 0 2px 6px rgba(10, 61, 145, 0.06);
+        transition: transform 0.15s;
+    }
+
+    .club-card:hover { transform: translateY(-3px); }
+
+    .club-card h4 { color: #0a3d91; margin-bottom: 0.4rem; }
+
+    .badge {
+        display: inline-block;
+        background: #e3eeff;
+        color: #0a3d91;
+        font-size: 0.75rem;
+        padding: 0.2rem 0.7rem;
+        border-radius: 20px;
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+    }
+
+    .club-card p {
+        color: #44557a;
+        font-size: 0.92rem;
+        margin-bottom: 0.8rem;
+    }
+
+    .news-list {
+        background: #ffffff;
+        border: 1px solid #d6e4fb;
+        border-radius: 10px;
+        padding: 1rem 1.5rem;
+        list-style: none;
+    }
+
+    .news-list li {
+        padding: 0.6rem 0;
+        border-bottom: 1px solid #eef3fb;
+    }
+
+    .news-list li:last-child { border-bottom: none; }
+
+    .cta-box {
+        background: #0a3d91;
+        color: #ffffff;
+        text-align: center;
+        padding: 2rem;
+        border-radius: 12px;
+        margin-top: 2rem;
+    }
+
+    .cta-box .btn { background: #ffffff; color: #0a3d91; margin-top: 0.8rem; }
+</style>
+
+<!-- HERO -->
+<section class="hero">
+    <h1>Discover Your Community</h1>
+    <p>Find and join the best student clubs at our university.</p>
+    <form class="search-box" action="{% url 'club_list' %}" method="get">
+        <input type="text" name="q" placeholder="Search clubs...">
+        <button type="submit">Search</button>
+    </form>
+</section>
+
+<!-- STATS -->
+<section class="stats">
+    <div class="stat-card">
+        <h3>{{ total_clubs }}</h3>
+        <span>Active Clubs</span>
+    </div>
+    <div class="stat-card">
+        <h3>{{ total_members }}</h3>
+        <span>Members</span>
+    </div>
+    <div class="stat-card">
+        <h3>{{ total_posts }}</h3>
+        <span>News Posts</span>
+    </div>
+</section>
+
+<!-- CATEGORIES -->
+<h2 class="section-title">Browse by Category</h2>
+<section class="categories">
+    {% for cat in categories %}
+    <a class="category-chip" href="{% url 'club_list' %}?category={{ cat.key }}">
+        {{ cat.icon }} {{ cat.label }}
+    </a>
+    {% endfor %}
+</section>
+
+<!-- FEATURED CLUBS -->
+<h2 class="section-title">Featured Clubs</h2>
+<section class="club-grid">
+    {% for club in featured_clubs %}
+    <div class="club-card">
+        <span class="badge">{{ club.get_category_display }}</span>
+        <h4>{{ club.name }}</h4>
+        <p>{{ club.description|truncatewords:18 }}</p>
+        {% if club.email %}
+        <a href="mailto:{{ club.email }}">Contact Club →</a>
+        {% endif %}
+    </div>
+    {% empty %}
+    <p>No clubs added yet. Add some in the Admin panel.</p>
+    {% endfor %}
+</section>
+
+<!-- RECENT NEWS -->
+<h2 class="section-title">Latest News</h2>
+{% if recent_posts %}
+<ul class="news-list">
+    {% for post in recent_posts %}
+    <li>
+        <a href="{% url 'post_detail' pk=post.pk %}"><strong>{{ post.title }}</strong></a>
+        — {{ post.author.username }} · {{ post.created_at|date:"M d, Y" }}
+    </li>
+    {% endfor %}
+</ul>
+{% else %}
+<p>No news yet.</p>
+{% endif %}
+
+<!-- CTA -->
+<section class="cta-box">
+    <h2>Are you a Club Leader?</h2>
+    <p>Manage your club's page and announcements.</p>
+    <a class="btn" href="{% url 'admin:index' %}">Go to Admin</a>
+</section>
+{% endblock %}

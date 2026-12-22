@@ -1,54 +1,34 @@
-<!DOCTYPE html>
-<html lang="en">
+{% extends "tutorialapp/base.html" %}
 
-<head>
+{% block title %}All Profiles{% endblock %}
 
-    <meta charset="UTF-8">
-    <title>{% block title %}My App{% endblock %}</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 2rem;
-        }
+{% block content %}
+<h2 style="color:#0a3d91; margin-bottom:1rem;">All Profiles</h2>
 
-        table {
-            border-collapse: collapse;
-        }
-
-        th,
-        td {
-            border: 1px solid #ccc;
-            padding: 6px 10px;
-        }
-
-        nav a {
-            margin-right: 1rem;
-        }
-    </style>
-</head>
-
-<body>
-    <nav>
-        <a href="{% url 'home' %}">Home</a>
-        <a href="{% url 'user_list' %}">Users</a>
-        <a href="{% url 'admin:index' %}">Admin</a>
-
-    </nav>
-    <hr>
-    {% extends "myapp/base.html" %}
-    {% block title %}Profile{% endblock %}
-    {% block content %}
-    <h2>Profile details</h2>
-    <p><strong>User:</strong> {{ profile.user.username }}</p>
-    <p><strong>Bio:</strong> {{ profile.bio }}</p>
-    <p><strong>Location:</strong> {{ profile.location }}</p>
-    <p><strong>Birth date:</strong> {{ profile.birth_date }}</p>
-    
-    <a href="{% url 'profile_update' profile.pk %}">Edit</a> |
-    <a href="{% url 'profile_delete' profile.pk %}">Delete</a> |
-    <a href="{% url 'user_list' %}">Back to users</a>
-    {% endblock %}
-
-</body>
-
-</html>
+{% if profiles %}
+<table>
+    <tr>
+        <th>User</th>
+        <th>Bio</th>
+        <th>Location</th>
+        <th>Birth date</th>
+        <th>Actions</th>
+    </tr>
+    {% for profile in profiles %}
+    <tr>
+        <td>{{ profile.user.username }}</td>
+        <td>{{ profile.bio|truncatewords:12 }}</td>
+        <td>{{ profile.location }}</td>
+        <td>{{ profile.birth_date|default:"—" }}</td>
+        <td>
+            <a href="{% url 'profile_detail' profile.pk %}">View</a> |
+            <a href="{% url 'profile_update' profile.pk %}">Edit</a> |
+            <a href="{% url 'profile_delete' profile.pk %}">Delete</a>
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+{% else %}
+<p>No profiles yet.</p>
+{% endif %}
+{% endblock %}

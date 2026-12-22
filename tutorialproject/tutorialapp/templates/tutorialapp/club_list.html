@@ -1,0 +1,25 @@
+{% extends "tutorialapp/base.html" %}
+{% block title %}All Clubs{% endblock %}
+
+{% block content %}
+<h1 style="color:#0a3d91; margin-bottom:1rem;">All Clubs</h1>
+
+<form method="get" style="margin-bottom:1.5rem;">
+    <input type="text" name="q" placeholder="Search clubs..." style="padding:0.6rem; border:1px solid #c9d9f2; border-radius:6px; width:250px;">
+    <button type="submit" class="btn">Search</button>
+</form>
+
+<div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:1rem;">
+    {% for club in clubs %}
+    <div style="background:#fff; border:1px solid #d6e4fb; border-radius:10px; padding:1rem;">
+        <span style="background:#e3eeff; color:#0a3d91; font-size:0.75rem; padding:0.2rem 0.7rem; border-radius:20px;">
+            {{ club.get_category_display }}
+        </span>
+        <h3 style="color:#0a3d91; margin:0.5rem 0;">{{ club.name }}</h3>
+        <p style="color:#44557a;">{{ club.description|truncatewords:20 }}</p>
+    </div>
+    {% empty %}
+    <p>No clubs found.</p>
+    {% endfor %}
+</div>
+{% endblock %}

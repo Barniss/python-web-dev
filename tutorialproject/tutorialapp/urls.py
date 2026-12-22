@@ -25,5 +25,7 @@ urlpatterns = [
     # Update one post
     path("posts/<int:pk>/edit/", views.post_update, name="post_update"),
     path('create-profile/', views.create_profile, name='create_profile'),
+    path("profiles/", views.profile_list, name="profile_list"),
+    path("clubs/", views.club_list, name="club_list"),
 
 ]

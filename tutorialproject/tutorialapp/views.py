@@ -2,7 +2,7 @@
 from django.contrib.auth.models import User
 from django.shortcuts import get_object_or_404, redirect, render
 from .forms import ProfileForm, PostForm
-from .models import Profile, Post
+from .models import Club, Profile, Post
 
 # Create your views here.
 
@@ -61,6 +61,11 @@ def profile_delete(request, pk):
               return redirect("user_list")
        context = {"profile": profile}
        return render(request, "tutorialapp/profile_delete.html", context)
+
+def profile_list(request):
+    profiles = Profile.objects.select_related("user").order_by("user__username")
+    context = {"profiles": profiles}
+    return render(request, "tutorialapp/profile_list.html", context)
 
 
 def post_list(request):
@@ -134,5 +139,43 @@ def create_profile(request):
         form = ProfileForm()
 
     return render(request, 'tutorialapp/create_profile.html', {'form': form})
+
+
+
+def home(request):
+    featured_clubs = Club.objects.filter(is_featured=True)[:6]
+    if not featured_clubs:
+        featured_clubs = Club.objects.all()[:6]
+
+    categories = [
+        {"key": "tech", "label": "Technology", "icon": "💻"},
+        {"key": "sports", "label": "Sports", "icon": "🏆"},
+        {"key": "arts", "label": "Arts & Culture", "icon": "🎨"},
+        {"key": "academic", "label": "Academic", "icon": "📚"},
+        {"key": "volunteer", "label": "Volunteering", "icon": "🤝"},
+    ]
+
+    context = {
+        "featured_clubs": featured_clubs,
+        "categories": categories,
+        "total_clubs": Club.objects.count(),
+        "total_members": Profile.objects.count(),
+        "total_posts": Post.objects.count(),
+        "recent_posts": Post.objects.select_related("author")[:3],
+    }
+    return render(request, "tutorialapp/home.html", context)
+
+
+def club_list(request):
+    category = request.GET.get("category")
+    clubs = Club.objects.all()
+    if category:
+        clubs = clubs.filter(category=category)
+
+    context = {
+        "clubs": clubs,
+        "selected_category": category,
+    }
+    return render(request, "tutorialapp/club_list.html", context)
 
 

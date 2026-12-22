@@ -1,41 +1,95 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-
     <meta charset="UTF-8">
-    <title>{% block title %}Tutorial App{% endblock %}</title>
+    <title>{% block title %}University Clubs Hub{% endblock %}</title>
     <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
         body {
-            font-family: Arial, sans-serif;
-            margin: 2rem;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #f4f8ff;
+            color: #1a2b4a;
+            line-height: 1.6;
+        }
+
+        nav {
+            background: #0a3d91;
+            padding: 1rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+        }
+
+        nav .brand {
+            color: #ffffff;
+            font-size: 1.3rem;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        nav .links a {
+            color: #dbe8ff;
+            text-decoration: none;
+            margin-left: 1.5rem;
+            font-weight: 500;
+        }
+
+        nav .links a:hover {
+            color: #ffffff;
+            text-decoration: underline;
+        }
+
+        main {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 2rem;
         }
 
         table {
             border-collapse: collapse;
+            width: 100%;
+            background: #ffffff;
         }
 
-        th,
-        td {
-            border: 1px solid #ccc;
-            padding: 6px 10px;
+        th, td {
+            border: 1px solid #c9d9f2;
+            padding: 8px 12px;
+            text-align: left;
         }
 
-        nav a {
-            margin-right: 1rem;
+        th { background: #e3eeff; }
+
+        a { color: #0a3d91; }
+
+        .btn {
+            display: inline-block;
+            background: #0a3d91;
+            color: #ffffff;
+            padding: 0.6rem 1.2rem;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 600;
         }
+
+        .btn:hover { background: #082e6e; }
     </style>
 </head>
-
 <body>
     <nav>
-        <a href="{% url 'home' %}">Home</a>
-        <a href="{% url 'user_list' %}">Users</a>
-        <a href="{% url 'admin:index' %}">Admin</a>
-        <a href="{% url 'post_list' %}">Posts</a>
+        <a class="brand" href="{% url 'home' %}">🎓 University Clubs</a>
+        <a href="{% url 'profile_list' %}">Profiles</a>
+        <div class="links">
+            <a href="{% url 'home' %}">Home</a>
+            <a href="{% url 'club_list' %}">All Clubs</a>
+            <a href="{% url 'user_list' %}">Members</a>
+            <a href="{% url 'post_list' %}">News</a>
+            <a href="{% url 'admin:index' %}">Admin</a>
+        </div>
     </nav>
-    <hr>
-    {% block content %}{% endblock %}
+    <main>
+        {% block content %}{% endblock %}
+    </main>
 </body>
-
 </html>
