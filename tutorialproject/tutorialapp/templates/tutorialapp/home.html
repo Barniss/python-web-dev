@@ -6,104 +6,37 @@
     .hero {
         background: linear-gradient(135deg, #0a3d91, #1e6bff);
         color: #ffffff;
-        padding: 3.5rem 2rem;
+        padding: 4rem 2rem;
         border-radius: 12px;
         text-align: center;
-        margin-bottom: 2.5rem;
+        margin-bottom: 3rem;
     }
 
-    .hero h1 { font-size: 2.3rem; margin-bottom: 0.5rem; }
-    .hero p { font-size: 1.1rem; opacity: 0.9; margin-bottom: 1.5rem; }
+    .hero h1 { font-size: 2.4rem; margin-bottom: 0.7rem; }
+    .hero p { font-size: 1.1rem; opacity: 0.92; margin-bottom: 1.8rem; max-width: 600px; margin-left:auto; margin-right:auto; }
 
-    .search-box {
+    .hero-buttons {
         display: flex;
         justify-content: center;
-        gap: 0.5rem;
-        max-width: 520px;
-        margin: 0 auto;
-    }
-
-    .search-box input {
-        flex: 1;
-        padding: 0.75rem 1rem;
-        border: none;
-        border-radius: 6px;
-        font-size: 1rem;
-    }
-
-    .search-box button {
-        background: #ffffff;
-        color: #0a3d91;
-        border: none;
-        padding: 0.75rem 1.5rem;
-        border-radius: 6px;
-        font-weight: bold;
-        cursor: pointer;
-    }
-
-    .stats {
-        display: flex;
-        justify-content: center;
-        gap: 1.5rem;
+        gap: 1rem;
         flex-wrap: wrap;
-        margin-bottom: 2.5rem;
     }
-
-    .stat-card {
-        background: #ffffff;
-        border: 1px solid #d6e4fb;
-        border-radius: 10px;
-        padding: 1.2rem 2rem;
-        text-align: center;
-        min-width: 150px;
-        box-shadow: 0 2px 6px rgba(10, 61, 145, 0.06);
-    }
-
-    .stat-card h3 {
-        color: #0a3d91;
-        font-size: 1.8rem;
-    }
-
-    .stat-card span { color: #5a6b8a; font-size: 0.9rem; }
 
     .section-title {
         color: #0a3d91;
-        font-size: 1.5rem;
-        margin-bottom: 1rem;
+        font-size: 1.6rem;
+        margin: 2.5rem 0 1.2rem;
         border-left: 5px solid #1e6bff;
-        padding-left: 0.7rem;
+        padding-left: 0.8rem;
     }
 
-    .categories {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.8rem;
-        margin-bottom: 2.5rem;
-    }
-
-    .category-chip {
-        background: #ffffff;
-        border: 1px solid #c9d9f2;
-        padding: 0.6rem 1.2rem;
-        border-radius: 30px;
-        text-decoration: none;
-        color: #0a3d91;
-        font-weight: 600;
-    }
-
-    .category-chip:hover {
-        background: #0a3d91;
-        color: #ffffff;
-    }
-
-    .club-grid {
+    .club-grid, .event-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-        gap: 1.2rem;
-        margin-bottom: 2.5rem;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 1.3rem;
     }
 
-    .club-card {
+    .club-card, .event-card {
         background: #ffffff;
         border: 1px solid #d6e4fb;
         border-radius: 10px;
@@ -112,9 +45,22 @@
         transition: transform 0.15s;
     }
 
-    .club-card:hover { transform: translateY(-3px); }
+    .club-card:hover, .event-card:hover { transform: translateY(-3px); }
 
-    .club-card h4 { color: #0a3d91; margin-bottom: 0.4rem; }
+    .club-card h4, .event-card h4 { color: #0a3d91; margin-bottom: 0.4rem; }
+
+    .club-logo {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        object-fit: cover;
+        background: #e3eeff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.8rem;
+        margin-bottom: 0.6rem;
+    }
 
     .badge {
         display: inline-block;
@@ -127,11 +73,100 @@
         font-weight: 600;
     }
 
-    .club-card p {
+    .club-card p, .event-card p {
         color: #44557a;
         font-size: 0.92rem;
-        margin-bottom: 0.8rem;
+        margin-bottom: 0.6rem;
     }
+
+    .meta {
+        font-size: 0.85rem;
+        color: #5a6b8a;
+        margin-bottom: 0.7rem;
+    }
+
+    .card-actions {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+    }
+
+    .btn-sm {
+        padding: 0.35rem 0.8rem;
+        font-size: 0.85rem;
+    }
+
+    .categories {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.8rem;
+    }
+
+    .category-chip {
+        background: #ffffff;
+        border: 1px solid #c9d9f2;
+        padding: 0.6rem 1.2rem;
+        border-radius: 30px;
+        text-decoration: none;
+        color: #0a3d91;
+        font-weight: 600;
+        font-size: 0.9rem;
+    }
+
+    .category-chip:hover {
+        background: #0a3d91;
+        color: #ffffff;
+    }
+
+    .steps {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 1.2rem;
+    }
+
+    .step-card {
+        background: #ffffff;
+        border: 1px solid #d6e4fb;
+        border-radius: 10px;
+        padding: 1.5rem 1.2rem;
+        text-align: center;
+    }
+
+    .step-number {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: #0a3d91;
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        margin: 0 auto 0.8rem;
+    }
+
+    .step-card h4 { color: #0a3d91; margin-bottom: 0.4rem; }
+    .step-card p { color: #44557a; font-size: 0.9rem; }
+
+    .stats {
+        display: flex;
+        justify-content: center;
+        gap: 1.5rem;
+        flex-wrap: wrap;
+    }
+
+    .stat-card {
+        background: #ffffff;
+        border: 1px solid #d6e4fb;
+        border-radius: 10px;
+        padding: 1.3rem 2rem;
+        text-align: center;
+        min-width: 160px;
+        box-shadow: 0 2px 6px rgba(10, 61, 145, 0.06);
+    }
+
+    .stat-card h3 { color: #0a3d91; font-size: 1.9rem; }
+    .stat-card span { color: #5a6b8a; font-size: 0.9rem; }
 
     .news-list {
         background: #ffffff;
@@ -142,96 +177,187 @@
     }
 
     .news-list li {
-        padding: 0.6rem 0;
+        padding: 0.7rem 0;
         border-bottom: 1px solid #eef3fb;
+        font-size: 0.93rem;
     }
 
     .news-list li:last-child { border-bottom: none; }
 
-    .cta-box {
-        background: #0a3d91;
-        color: #ffffff;
-        text-align: center;
-        padding: 2rem;
-        border-radius: 12px;
-        margin-top: 2rem;
+    .testimonials {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 1.2rem;
     }
 
-    .cta-box .btn { background: #ffffff; color: #0a3d91; margin-top: 0.8rem; }
+    .testimonial-card {
+        background: #ffffff;
+        border: 1px solid #d6e4fb;
+        border-radius: 10px;
+        padding: 1.3rem;
+    }
+
+    .testimonial-card p { color: #44557a; font-style: italic; font-size: 0.92rem; margin-bottom: 0.7rem; }
+    .testimonial-card strong { color: #0a3d91; font-size: 0.9rem; }
+
+    .center-btn { text-align: center; margin-top: 1.3rem; }
 </style>
 
-<!-- HERO -->
+<!-- 2. HERO SECTION -->
 <section class="hero">
-    <h1>Discover Your Community</h1>
-    <p>Find and join the best student clubs at our university.</p>
-    <form class="search-box" action="{% url 'club_list' %}" method="get">
-        <input type="text" name="q" placeholder="Search clubs...">
-        <button type="submit">Search</button>
-    </form>
-</section>
-
-<!-- STATS -->
-<section class="stats">
-    <div class="stat-card">
-        <h3>{{ total_clubs }}</h3>
-        <span>Active Clubs</span>
-    </div>
-    <div class="stat-card">
-        <h3>{{ total_members }}</h3>
-        <span>Members</span>
-    </div>
-    <div class="stat-card">
-        <h3>{{ total_posts }}</h3>
-        <span>News Posts</span>
+    <h1>Discover Your Community. Join a Club. Make an Impact.</h1>
+    <p>Your gateway to student clubs, events, and opportunities at our university. Find your passion and become part of something meaningful.</p>
+    <div class="hero-buttons">
+        <a class="btn btn-outline" href="{% url 'club_list' %}">Explore Clubs</a>
+        <a class="btn" style="background:#ffffff;color:#0a3d91;" href="{% url 'admin:index' %}">Register Your Club</a>
     </div>
 </section>
 
-<!-- CATEGORIES -->
-<h2 class="section-title">Browse by Category</h2>
-<section class="categories">
+<!-- 3. FEATURED CLUBS -->
+<h2 class="section-title" id="clubs">Featured University Clubs</h2>
+<div class="club-grid">
+    {% for club in featured_clubs %}
+    <div class="club-card">
+        {% if club.logo %}
+            <img src="{{ club.logo.url }}" alt="{{ club.name }}" class="club-logo">
+        {% else %}
+            <div class="club-logo">🎓</div>
+        {% endif %}
+        <span class="badge">{{ club.get_category_display }}</span>
+        <h4>{{ club.name }}</h4>
+        <p>{{ club.description|truncatewords:16 }}</p>
+        <div class="meta">
+            👥 {{ club.member_count }} members
+            {% if club.leader %} · 👤 {{ club.leader.username }}{% endif %}
+        </div>
+        <div class="card-actions">
+            <a class="btn btn-sm" href="{% url 'club_list' %}?q={{ club.name }}">View Club</a>
+            <a class="btn btn-sm btn-outline" href="{% url 'admin:index' %}">Join Club</a>
+        </div>
+    </div>
+    {% empty %}
+    <p>No clubs added yet. Add some in the Admin panel.</p>
+    {% endfor %}
+</div>
+<div class="center-btn">
+    <a class="btn" href="{% url 'club_list' %}">View All Clubs</a>
+</div>
+
+<!-- 4. UPCOMING EVENTS -->
+<h2 class="section-title">Upcoming Events &amp; Appointments</h2>
+<div class="event-grid">
+    {% for event in upcoming_events %}
+    <div class="event-card">
+        <span class="badge">{{ event.club.name }}</span>
+        <h4>{{ event.title }}</h4>
+        <p>{{ event.description|truncatewords:14 }}</p>
+        <div class="meta">
+            📅 {{ event.date_time|date:"M d, Y · H:i" }}<br>
+            📍 {{ event.venue }}
+        </div>
+        {% if event.registration_required %}
+        <a class="btn btn-sm" href="{% url 'admin:index' %}">Register</a>
+        {% endif %}
+    </div>
+    {% empty %}
+    <p>No upcoming events at the moment.</p>
+    {% endfor %}
+</div>
+<div class="center-btn">
+    <a class="btn" href="{% url 'event_list' %}">View All Events</a>
+</div>
+
+<!-- 5. CLUB CATEGORIES -->
+<h2 class="section-title">Club Categories</h2>
+<div class="categories">
     {% for cat in categories %}
     <a class="category-chip" href="{% url 'club_list' %}?category={{ cat.key }}">
         {{ cat.icon }} {{ cat.label }}
     </a>
     {% endfor %}
-</section>
+</div>
 
-<!-- FEATURED CLUBS -->
-<h2 class="section-title">Featured Clubs</h2>
-<section class="club-grid">
-    {% for club in featured_clubs %}
-    <div class="club-card">
-        <span class="badge">{{ club.get_category_display }}</span>
-        <h4>{{ club.name }}</h4>
-        <p>{{ club.description|truncatewords:18 }}</p>
-        {% if club.email %}
-        <a href="mailto:{{ club.email }}">Contact Club →</a>
-        {% endif %}
+<!-- 6. HOW IT WORKS -->
+<h2 class="section-title">How It Works</h2>
+<div class="steps">
+    <div class="step-card">
+        <div class="step-number">1</div>
+        <h4>Create Account</h4>
+        <p>Register your student account to get started.</p>
     </div>
-    {% empty %}
-    <p>No clubs added yet. Add some in the Admin panel.</p>
-    {% endfor %}
-</section>
+    <div class="step-card">
+        <div class="step-number">2</div>
+        <h4>Find a Club</h4>
+        <p>Explore available clubs that match your interests.</p>
+    </div>
+    <div class="step-card">
+        <div class="step-number">3</div>
+        <h4>Join &amp; Participate</h4>
+        <p>Join activities, events, and become part of the community.</p>
+    </div>
+</div>
 
-<!-- RECENT NEWS -->
-<h2 class="section-title">Latest News</h2>
-{% if recent_posts %}
+<!-- 7. STATISTICS -->
+<h2 class="section-title">University Clubs Statistics</h2>
+<div class="stats">
+    <div class="stat-card">
+        <h3>{{ stats.total_clubs }}</h3>
+        <span>Registered Clubs</span>
+    </div>
+    <div class="stat-card">
+        <h3>{{ stats.total_members }}</h3>
+        <span>Registered Members</span>
+    </div>
+    <div class="stat-card">
+        <h3>{{ stats.upcoming_events }}</h3>
+        <span>Upcoming Events</span>
+    </div>
+    <div class="stat-card">
+        <h3>{{ stats.active_leaders }}</h3>
+        <span>Active Club Leaders</span>
+    </div>
+</div>
+
+<!-- 8. ANNOUNCEMENTS & NEWS -->
+<h2 class="section-title">Announcements &amp; News</h2>
+{% if latest_announcements %}
 <ul class="news-list">
-    {% for post in recent_posts %}
+    {% for a in latest_announcements %}
     <li>
-        <a href="{% url 'post_detail' pk=post.pk %}"><strong>{{ post.title }}</strong></a>
-        — {{ post.author.username }} · {{ post.created_at|date:"M d, Y" }}
+        <strong>{{ a.title }}</strong>
+        {% if a.club %} — <em>{{ a.club.name }}</em>{% endif %}
+        <br>
+        <span style="color:#44557a;font-size:0.88rem;">{{ a.content|truncatewords:20 }}</span>
+        <br>
+        <span style="color:#5a6b8a;font-size:0.8rem;">{{ a.published_at|date:"M d, Y" }}</span>
     </li>
     {% endfor %}
 </ul>
 {% else %}
-<p>No news yet.</p>
+<p>No announcements yet.</p>
 {% endif %}
 
+<!-- 9. TESTIMONIALS -->
+<h2 class="section-title">Student Experiences</h2>
+<div class="testimonials">
+    <div class="testimonial-card">
+        <p>"Joining the Robotics Club helped me build real projects and make amazing friends."</p>
+        <strong>— Alice M., Computer Science</strong>
+    </div>
+    <div class="testimonial-card">
+        <p>"The Debate Club improved my public speaking and critical thinking skills."</p>
+        <strong>— Eric K., Law Student</strong>
+    </div>
+    <div class="testimonial-card">
+        <p>"I love how easy it is to find and join clubs on this platform."</p>
+        <strong>— Diane U., Business Student</strong>
+    </div>
+</div>
+
 <!-- CTA -->
-<section class="cta-box">
-    <h2>Are you a Club Leader?</h2>
-    <p>Manage your club's page and announcements.</p>
-    <a class="btn" href="{% url 'admin:index' %}">Go to Admin</a>
+<section style="background:#0a3d91;color:#fff;text-align:center;padding:2.5rem;border-radius:12px;margin-top:3rem;">
+    <h2 style="margin-bottom:0.5rem;">Be part of your university community!</h2>
+    <p style="margin-bottom:1.2rem;">Create your account today and start exploring.</p>
+    <a class="btn" style="background:#fff;color:#0a3d91;" href="{% url 'admin:index' %}">Create Your Account</a>
 </section>
 {% endblock %}

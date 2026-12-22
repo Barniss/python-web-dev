@@ -27,5 +27,7 @@ urlpatterns = [
     path('create-profile/', views.create_profile, name='create_profile'),
     path("profiles/", views.profile_list, name="profile_list"),
     path("clubs/", views.club_list, name="club_list"),
+    path("events/", views.event_list, name="event_list"),
+    path("announcements/", views.announcement_list, name="announcement_list"),
 
 ]

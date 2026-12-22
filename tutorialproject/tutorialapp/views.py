@@ -2,7 +2,7 @@
 from django.contrib.auth.models import User
 from django.shortcuts import get_object_or_404, redirect, render
 from .forms import ProfileForm, PostForm
-from .models import Club, Profile, Post
+from .models import Club, Profile, Post, Event, Announcement
 
 # Create your views here.
 
@@ -141,26 +141,47 @@ def create_profile(request):
     return render(request, 'tutorialapp/create_profile.html', {'form': form})
 
 
-
 def home(request):
+    # Featured clubs (fall back to all clubs if none marked featured)
     featured_clubs = Club.objects.filter(is_featured=True)[:6]
     if not featured_clubs:
         featured_clubs = Club.objects.all()[:6]
 
+    # Upcoming events (today or later)
+    from django.utils import timezone
+    upcoming_events = Event.objects.filter(
+        date_time__gte=timezone.now()
+    ).select_related("club")[:6]
+
+    # Latest announcements
+    latest_announcements = Announcement.objects.select_related("club")[:4]
+
+    # Categories with icons
     categories = [
-        {"key": "tech", "label": "Technology", "icon": "💻"},
-        {"key": "sports", "label": "Sports", "icon": "🏆"},
+        {"key": "tech", "label": "Technology & Innovation", "icon": "💻"},
+        {"key": "sports", "label": "Sports & Recreation", "icon": "🏆"},
+        {"key": "business", "label": "Business & Entrepreneurship", "icon": "💼"},
         {"key": "arts", "label": "Arts & Culture", "icon": "🎨"},
-        {"key": "academic", "label": "Academic", "icon": "📚"},
-        {"key": "volunteer", "label": "Volunteering", "icon": "🤝"},
+        {"key": "environment", "label": "Environment", "icon": "🌱"},
+        {"key": "religion", "label": "Religion & Spirituality", "icon": "🕊️"},
+        {"key": "academic", "label": "Academic & Professional", "icon": "📚"},
+        {"key": "social", "label": "Social & Community Service", "icon": "🤝"},
     ]
+
+    # Statistics
+    stats = {
+        "total_clubs": Club.objects.count(),
+        "total_members": Profile.objects.count(),
+        "upcoming_events": Event.objects.filter(date_time__gte=timezone.now()).count(),
+        "active_leaders": Club.objects.exclude(leader__isnull=True).values("leader").distinct().count(),
+    }
 
     context = {
         "featured_clubs": featured_clubs,
+        "upcoming_events": upcoming_events,
+        "latest_announcements": latest_announcements,
         "categories": categories,
-        "total_clubs": Club.objects.count(),
-        "total_members": Profile.objects.count(),
-        "total_posts": Post.objects.count(),
+        "stats": stats,
         "recent_posts": Post.objects.select_related("author")[:3],
     }
     return render(request, "tutorialapp/home.html", context)
@@ -168,14 +189,29 @@ def home(request):
 
 def club_list(request):
     category = request.GET.get("category")
+    q = request.GET.get("q", "").strip()
     clubs = Club.objects.all()
     if category:
         clubs = clubs.filter(category=category)
+    if q:
+        clubs = clubs.filter(name__icontains=q)
 
     context = {
         "clubs": clubs,
         "selected_category": category,
+        "search_query": q,
     }
     return render(request, "tutorialapp/club_list.html", context)
 
 
+def event_list(request):
+    from django.utils import timezone
+    events = Event.objects.filter(date_time__gte=timezone.now()).select_related("club")
+    return render(request, "tutorialapp/event_list.html", {"events": events})
+
+def announcement_list(request):
+    announcements = Announcement.objects.all()
+
+    return render(request, 'tutorialapp/announcement_list.html', {
+        'announcements': announcements
+    })

@@ -32,8 +32,9 @@
         nav .links a {
             color: #dbe8ff;
             text-decoration: none;
-            margin-left: 1.5rem;
+            margin-left: 1.2rem;
             font-weight: 500;
+            font-size: 0.95rem;
         }
 
         nav .links a:hover {
@@ -42,7 +43,7 @@
         }
 
         main {
-            max-width: 1100px;
+            max-width: 1150px;
             margin: 0 auto;
             padding: 2rem;
         }
@@ -71,25 +72,116 @@
             border-radius: 6px;
             text-decoration: none;
             font-weight: 600;
+            border: none;
+            cursor: pointer;
         }
 
         .btn:hover { background: #082e6e; }
+
+        .btn-outline {
+            background: #ffffff;
+            color: #0a3d91;
+            border: 2px solid #0a3d91;
+        }
+
+        .btn-outline:hover {
+            background: #e3eeff;
+        }
+
+        footer {
+            background: #0a3d91;
+            color: #dbe8ff;
+            padding: 2.5rem 2rem 1.5rem;
+            margin-top: 3rem;
+        }
+
+        footer .footer-grid {
+            max-width: 1150px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+        }
+
+        footer h4 {
+            color: #ffffff;
+            margin-bottom: 0.7rem;
+            font-size: 1rem;
+        }
+
+        footer a {
+            color: #dbe8ff;
+            text-decoration: none;
+            display: block;
+            margin-bottom: 0.35rem;
+            font-size: 0.9rem;
+        }
+
+        footer a:hover { color: #ffffff; text-decoration: underline; }
+
+        footer p { font-size: 0.9rem; }
+
+        footer .bottom-bar {
+            max-width: 1150px;
+            margin: 2rem auto 0;
+            padding-top: 1rem;
+            border-top: 1px solid #1e6bff;
+            text-align: center;
+            font-size: 0.85rem;
+        }
     </style>
 </head>
 <body>
     <nav>
         <a class="brand" href="{% url 'home' %}">🎓 University Clubs</a>
-        <a href="{% url 'profile_list' %}">Profiles</a>
         <div class="links">
             <a href="{% url 'home' %}">Home</a>
-            <a href="{% url 'club_list' %}">All Clubs</a>
-            <a href="{% url 'user_list' %}">Members</a>
-            <a href="{% url 'post_list' %}">News</a>
-            <a href="{% url 'admin:index' %}">Admin</a>
+            <a href="{% url 'club_list' %}">Explore Clubs</a>
+            <a href="{% url 'event_list' %}">Events &amp; Appointments</a>
+            <a href="#about">About Us</a>
+            <a href="#contact">Contact Us</a>
+            {% if user.is_authenticated %}
+                <a href="{% url 'admin:index' %}">My Dashboard</a>
+            {% else %}
+                <a href="{% url 'admin:index' %}">Login / Sign Up</a>
+            {% endif %}
         </div>
     </nav>
+
     <main>
         {% block content %}{% endblock %}
     </main>
+
+    <footer id="contact">
+        <div class="footer-grid">
+            <div>
+                <h4>About the Platform</h4>
+                <p>University Clubs Hub connects students with clubs, events, and communities on campus.</p>
+            </div>
+            <div>
+                <h4>Quick Links</h4>
+                <a href="{% url 'home' %}">Home</a>
+                <a href="{% url 'club_list' %}">Explore Clubs</a>
+                <a href="{% url 'event_list' %}">Events</a>
+                <a href="{% url 'user_list' %}">Members</a>
+            </div>
+            <div>
+                <h4>Contact Information</h4>
+                <p>📍 University Main Campus</p>
+                <p>✉️ clubs@university.edu</p>
+                <p>☎️ +250 780 000 000</p>
+            </div>
+            <div>
+                <h4>Follow Us</h4>
+                <a href="#">Facebook</a>
+                <a href="#">Instagram</a>
+                <a href="#">Twitter / X</a>
+                <a href="#">LinkedIn</a>
+            </div>
+        </div>
+        <div class="bottom-bar">
+            © 2026 University Clubs Hub · Privacy Policy · Terms &amp; Conditions
+        </div>
+    </footer>
 </body>
 </html>
