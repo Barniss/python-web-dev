@@ -1,0 +1,25 @@
+{% extends "tutorialapp/base.html" %}
+{% block title %}Registered Students{% endblock %}
+{% block content %}
+<h1 style="color:#0a3d91; margin-bottom:1rem;">Registered Students</h1>
+<table>
+    <tr>
+        <th>Reg No</th>
+        <th>Name</th>
+        <th>Email</th>
+        <th>School</th>
+        <th>Student Admin</th>
+    </tr>
+    {% for s in students %}
+    <tr>
+        <td>{{ s.reg_no }}</td>
+        <td><a href="{% url 'student_detail' s.pk %}">{{ s.name }}</a></td>
+        <td>{{ s.email }}</td>
+        <td>{{ s.school_name|default:"—" }}</td>
+        <td>{% if s.is_student_admin %}Yes{% else %}No{% endif %}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="5">No registered students yet.</td></tr>
+    {% endfor %}
+</table>
+{% endblock %}

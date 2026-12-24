@@ -29,5 +29,12 @@ urlpatterns = [
     path("clubs/", views.club_list, name="club_list"),
     path("events/", views.event_list, name="event_list"),
     path("announcements/", views.announcement_list, name="announcement_list"),
+    path("students/", views.student_list, name="student_list"),
+    path("students/<int:pk>/", views.student_detail, name="student_detail"),
+    path("staff/", views.staff_list, name="staff_list"),
+    path("leadership/", views.leadership_list, name="leadership_list"),
+    path("members/", views.member_list, name="member_list"),
+    path("blog/", views.blog_list, name="blog_list"),
+    path("blog/<int:pk>/", views.blog_detail, name="blog_detail"),
 
 ]

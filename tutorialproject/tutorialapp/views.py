@@ -2,12 +2,11 @@
 from django.contrib.auth.models import User
 from django.shortcuts import get_object_or_404, redirect, render
 from .forms import ProfileForm, PostForm
-from .models import Club, Profile, Post, Event, Announcement
+from .models import (
+    Club, Profile, Post, Event, Announcement,
+    RegisteredStudent, StaffAdmin, ClubLeadership, ClubMember, BlogPost,
+)
 
-# Create your views here.
-
-def home(request):
-       return render(request, "tutorialapp/home.html")
 
 def user_list(request):
        # select_related("profile") loads each user's profile
@@ -215,3 +214,37 @@ def announcement_list(request):
     return render(request, 'tutorialapp/announcement_list.html', {
         'announcements': announcements
     })
+
+def student_list(request):
+    students = RegisteredStudent.objects.all()
+    return render(request, "tutorialapp/student_list.html", {"students": students})
+
+
+def student_detail(request, pk):
+    student = get_object_or_404(RegisteredStudent, pk=pk)
+    return render(request, "tutorialapp/student_detail.html", {"student": student})
+
+
+def staff_list(request):
+    staff = StaffAdmin.objects.all()
+    return render(request, "tutorialapp/staff_list.html", {"staff": staff})
+
+
+def leadership_list(request):
+    leaderships = ClubLeadership.objects.select_related("student", "club")
+    return render(request, "tutorialapp/leadership_list.html", {"leaderships": leaderships})
+
+
+def member_list(request):
+    members = ClubMember.objects.select_related("student", "club")
+    return render(request, "tutorialapp/member_list.html", {"members": members})
+
+
+def blog_list(request):
+    posts = BlogPost.objects.select_related("leader", "club")
+    return render(request, "tutorialapp/blog_list.html", {"blog_posts": posts})
+
+
+def blog_detail(request, pk):
+    post = get_object_or_404(BlogPost, pk=pk)
+    return render(request, "tutorialapp/blog_detail.html", {"post": post})

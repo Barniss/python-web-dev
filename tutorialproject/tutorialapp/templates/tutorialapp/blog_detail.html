@@ -1,0 +1,14 @@
+{% extends "tutorialapp/base.html" %}
+{% block title %}{{ post.title }}{% endblock %}
+{% block content %}
+<h1 style="color:#0a3d91;">{{ post.title }}</h1>
+<p>
+    By <strong>{{ post.leader.name }}</strong>
+    {% if post.club %} · <em>{{ post.club.name }}</em>{% endif %}
+    — {{ post.date|date:"M d, Y H:i" }}
+</p>
+<div style="background:#fff; border:1px solid #d6e4fb; border-radius:10px; padding:1.2rem;">
+    {{ post.content|linebreaks }}
+</div>
+<p style="margin-top:1rem;"><a class="btn" href="{% url 'blog_list' %}">← Back to Forum</a></p>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "tutorialapp/base.html" %}
+{% block title %}{{ student.name }}{% endblock %}
+{% block content %}
+<h1 style="color:#0a3d91;">{{ student.name }}</h1>
+<p><strong>Reg No:</strong> {{ student.reg_no }}</p>
+<p><strong>Email:</strong> {{ student.email }}</p>
+<p><strong>School:</strong> {{ student.school_name }}</p>
+<p><strong>Student Admin:</strong> {% if student.is_student_admin %}Yes{% else %}No{% endif %}</p>
+<a class="btn" href="{% url 'student_list' %}">← Back to Students</a>
+{% endblock %}

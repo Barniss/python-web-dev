@@ -1,0 +1,20 @@
+{% extends "tutorialapp/base.html" %}
+{% block title %}Students Forum{% endblock %}
+{% block content %}
+<h1 style="color:#0a3d91; margin-bottom:1rem;">Students Forum</h1>
+{% if blog_posts %}
+<ul style="list-style:none; padding:0;">
+    {% for p in blog_posts %}
+    <li style="background:#fff; border:1px solid #d6e4fb; border-radius:10px; padding:1rem; margin-bottom:0.8rem;">
+        <a href="{% url 'blog_detail' p.pk %}"><strong>{{ p.title }}</strong></a>
+        — {{ p.leader.name }}
+        {% if p.club %} · <em>{{ p.club.name }}</em>{% endif %}
+        <br>
+        <span style="color:#5a6b8a; font-size:0.85rem;">{{ p.date|date:"M d, Y" }}</span>
+    </li>
+    {% endfor %}
+</ul>
+{% else %}
+<p>No blog posts yet.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "tutorialapp/base.html" %}
+{% block title %}Club Leadership{% endblock %}
+{% block content %}
+<h1 style="color:#0a3d91; margin-bottom:1rem;">Club Leadership</h1>
+<table>
+    <tr><th>Student</th><th>Reg No</th><th>Club</th><th>Role</th><th>Approved</th></tr>
+    {% for l in leaderships %}
+    <tr>
+        <td>{{ l.student.name }}</td>
+        <td>{{ l.student.reg_no }}</td>
+        <td>{{ l.club.name }}</td>
+        <td>{{ l.get_role_display }}</td>
+        <td>{% if l.approved %}✅{% else %}⏳ Pending{% endif %}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="5">No leadership records yet.</td></tr>
+    {% endfor %}
+</table>
+{% endblock %}
