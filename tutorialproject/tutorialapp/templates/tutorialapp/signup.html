@@ -1,0 +1,129 @@
+{% extends "tutorialapp/base.html" %}
+{% block title %}Sign Up{% endblock %}
+
+{% block content %}
+<style>
+    .signup-card {
+        max-width: 500px;
+        margin: 2rem auto;
+        background: #ffffff;
+        border: 1px solid #d6e4fb;
+        border-radius: 12px;
+        padding: 2rem;
+        box-shadow: 0 4px 14px rgba(10, 61, 145, 0.08);
+    }
+
+    .signup-card h1 {
+        color: #0a3d91;
+        text-align: center;
+        margin-bottom: 0.3rem;
+    }
+
+    .signup-subtitle {
+        text-align: center;
+        color: #5a6b8a;
+        margin-bottom: 1.5rem;
+    }
+
+    .role-row {
+        display: flex;
+        gap: 0.8rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .role-btn {
+        flex: 1;
+        box-sizing: border-box;
+        text-align: center;
+        padding: 0.7rem;
+        border: 2px solid #c9d9f2;
+        border-radius: 8px;
+        text-decoration: none;
+        color: #0a3d91;
+        background: #f4f8ff;
+        font-weight: 600;
+    }
+
+    .role-btn.active {
+        border-color: #0a3d91;
+        background: #0a3d91;
+        color: #ffffff;
+    }
+
+    .signup-card p {
+        margin-bottom: 0.8rem;
+    }
+
+    .signup-card input[type="text"],
+    .signup-card input[type="email"],
+    .signup-card input[type="password"] {
+        width: 100%;
+        padding: 0.65rem 0.8rem;
+        border: 1px solid #c9d9f2;
+        border-radius: 6px;
+        font-size: 0.95rem;
+        margin-top: 0.25rem;
+        margin-bottom: 0.6rem;
+    }
+
+    .signup-card label {
+        color: #0a3d91;
+        font-weight: 600;
+        font-size: 0.92rem;
+    }
+
+    .helptext {
+        font-size: 0.82rem;
+        color: #5a6b8a;
+    }
+
+    .errorlist {
+        color: #a10000;
+        background: #ffe6e6;
+        border: 1px solid #ffb3b3;
+        padding: 0.5rem 0.8rem;
+        border-radius: 6px;
+        list-style: none;
+        font-size: 0.88rem;
+        margin-bottom: 0.8rem;
+    }
+</style>
+
+<div class="signup-card">
+    <h1>Create Account</h1>
+    <p class="signup-subtitle">Register as a Student or Staff Admin</p>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div style="background:#e3eeff; color:#0a3d91; padding:0.7rem 1rem; border-radius:6px; margin-bottom:1rem; border:1px solid #b3d1ff; font-size:0.9rem;">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="post">
+        {% csrf_token %}
+
+        <div style="margin-bottom:1.5rem;">
+            <span style="display:block; color:#0a3d91; font-weight:600; margin-bottom:0.5rem;">I am registering as:</span>
+            <div class="role-row">
+                <a href="?role=student" class="role-btn {% if role != 'staff' %}active{% endif %}">
+                    🎓 Student
+                </a>
+                <a href="?role=staff" class="role-btn {% if role == 'staff' %}active{% endif %}">
+                    🛡️ Staff Admin
+                </a>
+            </div>
+            <input type="hidden" name="role" value="{{ role|default:'student' }}">
+        </div>
+
+        {{ form.as_p }}
+
+        <button type="submit" class="btn" style="width:100%; padding:0.8rem; font-size:1rem; margin-top:1rem;">Sign Up</button>
+    </form>
+
+    <p style="text-align:center; margin-top:1.2rem; font-size:0.9rem; color:#5a6b8a;">
+        Already have an account? <a href="{% url 'login' %}" style="color:#0a3d91; font-weight:600;">Login here</a>
+    </p>
+</div>
+{% endblock %}

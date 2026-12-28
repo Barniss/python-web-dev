@@ -1,0 +1,61 @@
+{% extends "tutorialapp/base.html" %}
+{% block title %}Club Leadership Portal{% endblock %}
+
+{% block content %}
+<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; margin-bottom:1.5rem; background:#fff; border:1px solid #d6e4fb; border-radius:12px; padding:1.5rem;">
+    <div>
+        <h1 style="color:#0a3d91; margin-bottom:0.2rem;">Club Leadership Portal</h1>
+        <p style="color:#5a6b8a;">Welcome, <strong>{{ student.name }}</strong> ({{ student.reg_no }})</p>
+    </div>
+    <a class="btn" href="{% url 'student_home' %}">→ Go to My Student Account</a>
+</div>
+
+<div style="background:#fff; border:1px solid #d6e4fb; border-radius:10px; padding:1rem; margin-bottom:1.5rem;">
+    <strong style="color:#0a3d91;">Your Club Leadership Roles:</strong>
+    {% for lr in all_roles %}
+        <span style="background:#e3eeff; color:#0a3d91; padding:0.2rem 0.7rem; border-radius:20px; margin-left:0.5rem; font-size:0.85rem; font-weight:600; display:inline-block; margin-bottom:0.3rem;">
+            {{ lr.club.name }} ({{ lr.get_role_display }})
+        </span>
+    {% endfor %}
+</div>
+
+{% if is_main_leader %}
+    <h2 style="color:#0a3d91; border-left:5px solid #1e6bff; padding-left:0.8rem; margin-bottom:1rem;">
+        Approve or Deny Membership Requests
+    </h2>
+
+    {% if pending_requests %}
+    <table>
+        <tr>
+            <th>Student Name</th>
+            <th>Reg No</th>
+            <th>Club</th>
+            <th>Requested Date</th>
+            <th>Action</th>
+        </tr>
+        {% for req in pending_requests %}
+        <tr>
+            <td>{{ req.student.name }}</td>
+            <td>{{ req.student.reg_no }}</td>
+            <td>{{ req.club.name }}</td>
+            <td>{{ req.joined_at|date:"M d, Y" }}</td>
+            <td>
+                <a class="btn" style="padding:0.3rem 0.8rem; font-size:0.85rem;"
+                   href="{% url 'approve_member' req.pk %}">Approve</a>
+                <a class="btn btn-outline" style="padding:0.3rem 0.8rem; font-size:0.85rem;"
+                   href="{% url 'deny_member' req.pk %}">Deny</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <div style="background:#fff; border:1px solid #d6e4fb; border-radius:10px; padding:1.5rem; color:#5a6b8a;">
+        No pending membership requests right now.
+    </div>
+    {% endif %}
+{% else %}
+    <div style="background:#fff; border:1px solid #d6e4fb; border-radius:10px; padding:1.5rem; color:#5a6b8a;">
+        You are a club leadership member. Only the <strong>Club Leader</strong> can approve or deny membership requests.
+    </div>
+{% endif %}
+{% endblock %}

@@ -36,5 +36,12 @@ urlpatterns = [
     path("members/", views.member_list, name="member_list"),
     path("blog/", views.blog_list, name="blog_list"),
     path("blog/<int:pk>/", views.blog_detail, name="blog_detail"),
-
+    path("login/", views.login_view, name="login"),
+    path("logout/", views.logout_view, name="logout"),
+    path("redirect/", views.post_login_redirect, name="post_login_redirect"),
+    path("leader/home/", views.leader_home, name="leader_home"),
+    path("leader/approve/<int:member_id>/", views.approve_member, name="approve_member"),
+    path("leader/deny/<int:member_id>/", views.deny_member, name="deny_member"),
+    path("student/home/", views.student_home, name="student_home"),
+    path("signup/", views.signup_view, name="signup"),
 ]

@@ -6,6 +6,10 @@ from .models import (
     Club, Profile, Post, Event, Announcement,
     RegisteredStudent, StaffAdmin, ClubLeadership, ClubMember, BlogPost,
 )
+from django.contrib.auth import login, logout, authenticate
+from django.contrib.auth.decorators import login_required
+from .forms import ProfileForm, PostForm, StudentSignUpForm, StaffSignUpForm,ClubpediaLoginForm
+from django.contrib import messages
 
 
 def user_list(request):
@@ -248,3 +252,190 @@ def blog_list(request):
 def blog_detail(request, pk):
     post = get_object_or_404(BlogPost, pk=pk)
     return render(request, "tutorialapp/blog_detail.html", {"post": post})
+
+def login_view(request):
+    if request.user.is_authenticated:
+        return redirect("post_login_redirect")
+
+    if request.method == "POST":
+        username = request.POST.get("username", "").strip()
+        password = request.POST.get("password", "")
+
+        user = authenticate(request, username=username, password=password)
+
+        if user is None:
+            return render(request, "tutorialapp/login.html", {
+                "error": "Invalid username or password.",
+            })
+
+        login(request, user)
+        return redirect("post_login_redirect")
+
+    return render(request, "tutorialapp/login.html")
+
+
+def post_login_redirect(request):
+    if not request.user.is_authenticated:
+        return redirect("login")
+        # Staff admin
+    if hasattr(request.user, "staff_profile"):
+        return redirect("admin:index")
+    student = getattr(request.user, "student", None)
+    if not student:
+        logout(request)
+        return render(request, "tutorialapp/login.html", {
+            "error": "Your account is not linked to a Registered Student profile.",
+        })
+
+    # Any approved member of ClubLeadership goes to leader_home
+    is_approved_leadership = ClubLeadership.objects.filter(
+        student=student, approved=True
+    ).exists()
+    if is_approved_leadership:
+        return redirect("leader_home")
+
+    # Normal student
+    return redirect("student_home")
+
+
+def logout_view(request):
+    logout(request)
+    return redirect("login")
+
+
+# ─────────────────────────────────────────────
+# CLUB LEADERSHIP PORTAL (Leader + other roles)
+# ─────────────────────────────────────────────
+@login_required
+def leader_home(request):
+    student = getattr(request.user, "student", None)
+    if not student:
+        return redirect("login")
+
+    all_roles = ClubLeadership.objects.filter(
+        student=student, approved=True
+    ).select_related("club")
+
+    if not all_roles.exists():
+        messages.error(request, "You do not have club leadership permissions.")
+        return redirect("student_home")
+
+    # Only actual "leader" role can see/approve pending membership requests
+    leader_only_roles = all_roles.filter(role="leader")
+    clubs_led = [lr.club for lr in leader_only_roles]
+
+    pending_requests = ClubMember.objects.filter(
+        club__in=clubs_led, status="pending"
+    ).select_related("student", "club")
+
+    is_main_leader = leader_only_roles.exists()
+
+    context = {
+        "student": student,
+        "all_roles": all_roles,
+        "is_main_leader": is_main_leader,
+        "pending_requests": pending_requests,
+    }
+    return render(request, "tutorialapp/leader_home.html", context)
+
+
+@login_required
+def approve_member(request, member_id):
+    student = getattr(request.user, "student", None)
+    membership = get_object_or_404(ClubMember, pk=member_id, status="pending")
+
+    is_leader = ClubLeadership.objects.filter(
+        student=student, club=membership.club, approved=True, role="leader"
+    ).exists()
+
+    if not is_leader:
+        messages.error(request, "Only the club leader can approve members.")
+        return redirect("leader_home")
+
+    if request.method == "POST":
+        membership.status = "approved"
+        membership.save()
+        club = membership.club
+        club.member_count = ClubMember.objects.filter(
+            club=club, status="approved"
+        ).count()
+        club.save()
+        messages.success(request, f"Approved {membership.student.name}.")
+        return redirect("leader_home")
+
+    return render(request, "tutorialapp/member_action.html", {
+        "membership": membership,
+        "action": "approve",
+    })
+
+
+@login_required
+def deny_member(request, member_id):
+    student = getattr(request.user, "student", None)
+    membership = get_object_or_404(ClubMember, pk=member_id, status="pending")
+
+    is_leader = ClubLeadership.objects.filter(
+        student=student, club=membership.club, approved=True, role="leader"
+    ).exists()
+
+    if not is_leader:
+        messages.error(request, "Only the club leader can deny members.")
+        return redirect("leader_home")
+
+    if request.method == "POST":
+        membership.status = "rejected"
+        membership.save()
+        messages.success(request, f"Denied {membership.student.name}.")
+        return redirect("leader_home")
+
+    return render(request, "tutorialapp/member_action.html", {
+        "membership": membership,
+        "action": "deny",
+    })
+
+
+# ─────────────────────────────────────────────
+# NORMAL STUDENT HOME PAGE
+# ─────────────────────────────────────────────
+@login_required
+def student_home(request):
+    student = getattr(request.user, "student", None)
+    if not student:
+        return redirect("login")
+
+    memberships = ClubMember.objects.filter(student=student).select_related("club")
+    context = {
+        "student": student,
+        "memberships": memberships,
+    }
+    return render(request, "tutorialapp/home.html", context)
+
+def signup_view(request):
+    if request.user.is_authenticated:
+        return redirect("post_login_redirect")
+
+    role = request.POST.get("role") or request.GET.get("role") or "student"
+
+    if request.method == "POST":
+        if role == "staff":
+            form = StaffSignUpForm(request.POST)
+            if form.is_valid():
+                form.save()
+                messages.success(request, "Staff Admin account created! Please log in.")
+                return redirect("login")
+        else:
+            form = StudentSignUpForm(request.POST)
+            if form.is_valid():
+                # Ensure this email/username is not already a StaffAdmin
+                email = form.cleaned_data["email"]
+                username = form.cleaned_data["username"]
+                if StaffAdmin.objects.filter(email__iexact=email).exists() or StaffAdmin.objects.filter(user__username__iexact=username).exists():
+                    form.add_error(None, "An account with this email/username already exists as a Staff Admin.")
+                else:
+                    form.save()
+                    messages.success(request, "Student account created! Please log in.")
+                    return redirect("login")
+    else:
+        form = StaffSignUpForm() if role == "staff" else StudentSignUpForm()
+
+    return render(request, "tutorialapp/signup.html", {"form": form, "role": role})

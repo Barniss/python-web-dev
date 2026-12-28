@@ -1,23 +1,21 @@
-
 from django.contrib.auth.models import User
+from django.core.exceptions import ValidationError
 from django.db import models
 from django.utils import timezone
 
 
-# Create your models here.
-
 class Profile(models.Model):
-       user = models.OneToOneField(
-              User,
-              on_delete=models.CASCADE,
-              related_name="profile",
-       )
-       bio = models.TextField(max_length=500, blank=True)
-       location = models.CharField(max_length=30, blank=True)
-       birth_date = models.DateField(null=True, blank=True)
+    user = models.OneToOneField(
+        User,
+        on_delete=models.CASCADE,
+        related_name="profile",
+    )
+    bio = models.TextField(max_length=500, blank=True)
+    location = models.CharField(max_length=30, blank=True)
+    birth_date = models.DateField(null=True, blank=True)
 
-       def __str__(self):
-            return f"Profile of {self.user.username}"
+    def __str__(self):
+        return f"Profile of {self.user.username}"
 
 
 class Post(models.Model):
@@ -31,18 +29,20 @@ class Post(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        ordering = ["-created_at"]  # newest first
+        ordering = ["-created_at"]
 
     def __str__(self):
         return self.title
+
 
 class RegisteredStudent(models.Model):
     user = models.OneToOneField(
         User,
         on_delete=models.CASCADE,
         related_name="student",
-        null=True,
-        blank=True,
+        null=False,
+        blank=False,
+        help_text="Every registered student must have a User account.",
     )
     reg_no = models.CharField(max_length=30, unique=True)
     name = models.CharField(max_length=150)
@@ -57,14 +57,23 @@ class RegisteredStudent(models.Model):
     def __str__(self):
         return f"{self.name} ({self.reg_no})"
 
+    def clean(self):
+        if self.user_id and not self.email:
+            self.email = self.user.email
+
+    def save(self, *args, **kwargs):
+        self.clean()
+        super().save(*args, **kwargs)
+
 
 class StaffAdmin(models.Model):
     user = models.OneToOneField(
         User,
         on_delete=models.CASCADE,
         related_name="staff_profile",
-        null=True,
-        blank=True,
+        null=False,
+        blank=False,
+        help_text="Every staff admin must have a User account.",
     )
     emp_id = models.CharField(max_length=30, unique=True)
     name = models.CharField(max_length=150)
@@ -77,6 +86,18 @@ class StaffAdmin(models.Model):
 
     def __str__(self):
         return f"{self.name} ({self.emp_id})"
+
+    def clean(self):
+        if self.user_id and hasattr(self.user, "student"):
+            raise ValidationError(
+                "A StaffAdmin cannot also be a RegisteredStudent."
+            )
+        if self.user_id and not self.email:
+            self.email = self.user.email
+
+    def save(self, *args, **kwargs):
+        self.clean()
+        super().save(*args, **kwargs)
 
 
 class Club(models.Model):
@@ -100,7 +121,9 @@ class Club(models.Model):
 
     name = models.CharField(max_length=100)
     description = models.TextField(max_length=500)
-    category = models.CharField(max_length=20, choices=CATEGORY_CHOICES, default="academic")
+    category = models.CharField(
+        max_length=20, choices=CATEGORY_CHOICES, default="academic"
+    )
     leader = models.ForeignKey(
         User,
         on_delete=models.SET_NULL,
@@ -120,7 +143,9 @@ class Club(models.Model):
     logo = models.ImageField(upload_to="club_logos/", blank=True, null=True)
     member_count = models.PositiveIntegerField(default=0)
     is_featured = models.BooleanField(default=False)
-    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="pending")
+    status = models.CharField(
+        max_length=20, choices=STATUS_CHOICES, default="pending"
+    )
     creation_date = models.DateField(default=timezone.now)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -141,21 +166,34 @@ class ClubLeadership(models.Model):
 
     student = models.ForeignKey(
         RegisteredStudent,
-        on_delete=models.CASCADE,
+        on_delete=models.PROTECT,
         related_name="leadership_roles",
+        help_text="Only registered students (with a linked User) can be club leaders.",
     )
     club = models.ForeignKey(
         Club,
         on_delete=models.CASCADE,
         related_name="leaderships",
     )
-    role = models.CharField(max_length=30, choices=ROLE_CHOICES, default="leader")
+    role = models.CharField(
+        max_length=30, choices=ROLE_CHOICES, default="leader"
+    )
     approved = models.BooleanField(default=False)
     appointed_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         unique_together = ("student", "club")
         ordering = ["club", "role"]
+
+    def clean(self):
+        if self.student_id and not self.student.user_id:
+            raise ValidationError({
+                "student": "This student is not linked to a User account."
+            })
+
+    def save(self, *args, **kwargs):
+        self.clean()
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return f"{self.student.name} - {self.role} of {self.club.name}"
@@ -171,20 +209,33 @@ class ClubMember(models.Model):
 
     student = models.ForeignKey(
         RegisteredStudent,
-        on_delete=models.CASCADE,
+        on_delete=models.PROTECT,
         related_name="memberships",
+        help_text="Only registered students (with a linked User) can be club members.",
     )
     club = models.ForeignKey(
         Club,
         on_delete=models.CASCADE,
         related_name="members",
     )
-    status = models.CharField(max_length=20, choices=MEMBER_STATUS, default="pending")
+    status = models.CharField(
+        max_length=20, choices=MEMBER_STATUS, default="pending"
+    )
     joined_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         unique_together = ("student", "club")
         ordering = ["-joined_at"]
+
+    def clean(self):
+        if self.student_id and not self.student.user_id:
+            raise ValidationError({
+                "student": "This student is not linked to a User account."
+            })
+
+    def save(self, *args, **kwargs):
+        self.clean()
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return f"{self.student.name} in {self.club.name} [{self.status}]"
