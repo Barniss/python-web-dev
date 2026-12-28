@@ -1,7 +1,6 @@
 
 from django.contrib.auth.models import User
 from django.shortcuts import get_object_or_404, redirect, render
-from .forms import ProfileForm, PostForm
 from .models import (
     Club, Profile, Post, Event, Announcement,
     RegisteredStudent, StaffAdmin, ClubLeadership, ClubMember, BlogPost,
