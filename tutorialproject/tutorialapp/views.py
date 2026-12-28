@@ -277,9 +277,8 @@ def login_view(request):
 def post_login_redirect(request):
     if not request.user.is_authenticated:
         return redirect("login")
-        # Staff admin
-    if hasattr(request.user, "staff_profile"):
-        return redirect("admin:index")
+
+    # 1. Must be a RegisteredStudent
     student = getattr(request.user, "student", None)
     if not student:
         logout(request)
@@ -287,22 +286,20 @@ def post_login_redirect(request):
             "error": "Your account is not linked to a Registered Student profile.",
         })
 
-    # Any approved member of ClubLeadership goes to leader_home
-    is_approved_leadership = ClubLeadership.objects.filter(
+    # 2. Check if approved in ClubLeadership -> go to leader_home
+    is_approved_leader = ClubLeadership.objects.filter(
         student=student, approved=True
     ).exists()
-    if is_approved_leadership:
+    if is_approved_leader:
         return redirect("leader_home")
 
-    # Normal student
+    # 3. Otherwise normal student -> go to home.html
     return redirect("student_home")
 
 
 def logout_view(request):
     logout(request)
     return redirect("login")
-
-
 # ─────────────────────────────────────────────
 # CLUB LEADERSHIP PORTAL (Leader + other roles)
 # ─────────────────────────────────────────────
@@ -320,7 +317,7 @@ def leader_home(request):
         messages.error(request, "You do not have club leadership permissions.")
         return redirect("student_home")
 
-    # Only actual "leader" role can see/approve pending membership requests
+    # Only main "leader" role can approve/deny pending members
     leader_only_roles = all_roles.filter(role="leader")
     clubs_led = [lr.club for lr in leader_only_roles]
 
@@ -328,17 +325,13 @@ def leader_home(request):
         club__in=clubs_led, status="pending"
     ).select_related("student", "club")
 
-    is_main_leader = leader_only_roles.exists()
-
     context = {
         "student": student,
         "all_roles": all_roles,
-        "is_main_leader": is_main_leader,
+        "is_main_leader": leader_only_roles.exists(),
         "pending_requests": pending_requests,
     }
     return render(request, "tutorialapp/leader_home.html", context)
-
-
 @login_required
 def approve_member(request, member_id):
     student = getattr(request.user, "student", None)
