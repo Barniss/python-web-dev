@@ -1,0 +1,6 @@
+{% extends "tutorialapp/staff_form_base.html" %}
+{% block title %}Staff Admin Registration{% endblock %}
+{% block heading %}Register as a staff admin{% endblock %}
+{% block intro %}An administrator reviews each registration before you can log in.{% endblock %}
+{% block button %}Register{% endblock %}
+{% block switch %}Already registered? <a href="{% url 'staff_login' %}">Log in</a>{% endblock %}

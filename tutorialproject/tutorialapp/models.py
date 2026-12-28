@@ -71,7 +71,8 @@ class StaffAdmin(models.Model):
     email = models.EmailField(blank=True)
     school_name = models.CharField(max_length=150, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
-
+    approved = models.BooleanField(default=False)   
+    created_at = models.DateTimeField(auto_now_add=True)
     class Meta:
         ordering = ["name"]
 
@@ -130,6 +131,32 @@ class Club(models.Model):
     def __str__(self):
         return self.name
 
+class ClubsInCharge(models.Model):
+    # One row = one supervisor + one club.
+    # A supervisor with three clubs has three rows.
+    staff_supervisor = models.ForeignKey(
+        StaffAdmin,
+        on_delete=models.CASCADE,
+        related_name="clubs_in_charge",
+    )
+    club_supervised = models.ForeignKey(
+        Club,
+        on_delete=models.CASCADE,
+        related_name="supervisors",
+    )
+
+    class Meta:
+        ordering = ["staff_supervisor", "club_supervised"]
+        unique_together = ("staff_supervisor", "club_supervised")
+        verbose_name = "club in charge"
+        verbose_name_plural = "clubs in charge"
+
+    def __str__(self):
+        clubs = Club.objects.filter(
+            supervisors__staff_supervisor=self.staff_supervisor
+        )
+        club_names = ", ".join(club.name for club in clubs)
+        return f"{self.staff_supervisor}: {club_names}"
 
 class ClubLeadership(models.Model):
     ROLE_CHOICES = [

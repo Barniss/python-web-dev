@@ -140,10 +140,13 @@
             <a href="{% url 'event_list' %}">Events &amp; Appointments</a>
             <a href="#about">About Us</a>
             <a href="#contact">Contact Us</a>
-            {% if user.is_authenticated %}
-                <a href="{% url 'admin:index' %}">My Dashboard</a>
+            {% if user.staff_profile.approved %}
+            <a href="{% url 'staff_dashboard' %}">My Dashboard</a>
+            {% elif user.is_authenticated %}
+            <a href="{% url 'admin:index' %}">My Dashboard</a>
             {% else %}
-                <a href="{% url 'admin:index' %}">Login / Sign Up</a>
+            <a href="{% url 'admin:index' %}">Login / Sign Up</a>
+            <a href="{% url 'staff_login' %}">Staff Login</a>
             {% endif %}
         </div>
     </nav>

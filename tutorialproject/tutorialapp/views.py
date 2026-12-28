@@ -1,12 +1,16 @@
 
 from django.contrib.auth.models import User
 from django.shortcuts import get_object_or_404, redirect, render
+
+from django.contrib import messages
+from django.contrib.auth.decorators import user_passes_test
+from django.contrib.auth.views import LoginView
+from django.urls import reverse_lazy
+from .forms import ProfileForm, PostForm, StaffLoginForm, StaffRegistrationForm
 from .models import (
     Club, Profile, Post, Event, Announcement,
-    RegisteredStudent, StaffAdmin, ClubLeadership, ClubMember, BlogPost,
+    RegisteredStudent, StaffAdmin, ClubLeadership, ClubsInCharge, ClubMember, BlogPost,
 )
-
-
 def user_list(request):
        # select_related("profile") loads each user's profile
        # in the same database query
@@ -213,7 +217,7 @@ def announcement_list(request):
     return render(request, 'tutorialapp/announcement_list.html', {
         'announcements': announcements
     })
-
+# these views should be accessible by only admins 
 def student_list(request):
     students = RegisteredStudent.objects.all()
     return render(request, "tutorialapp/student_list.html", {"students": students})
@@ -247,3 +251,41 @@ def blog_list(request):
 def blog_detail(request, pk):
     post = get_object_or_404(BlogPost, pk=pk)
     return render(request, "tutorialapp/blog_detail.html", {"post": post})
+
+#register and access as staff admin
+def staff_register(request):
+    if request.method == "POST":
+        form = StaffRegistrationForm(request.POST)
+        if form.is_valid():
+            form.save()
+            messages.success(
+                request,
+                "Registration received. You can log in once an administrator approves you.",
+            )
+            return redirect("staff_login")
+    else:
+        form = StaffRegistrationForm()
+    return render(request, "tutorialapp/staff_register.html", {"form": form})
+
+
+class StaffLoginView(LoginView):
+    template_name = "tutorialapp/staff_login.html"
+    authentication_form = StaffLoginForm
+    next_page = reverse_lazy("staff_dashboard")
+
+
+def is_approved_staff(user):
+    return user.is_authenticated and StaffAdmin.objects.filter(user=user, approved=True).exists()
+
+
+# Checked on every visit, so revoking approval takes effect immediately
+@user_passes_test(is_approved_staff, login_url="staff_login")
+def staff_dashboard(request):
+    staff = request.user.staff_profile
+    clubs = Club.objects.filter(supervisors__staff_supervisor=staff)
+    context = {
+        "staff": staff,
+        "clubs": clubs,
+        "total_members": sum(club.member_count for club in clubs),
+    }
+    return render(request, "tutorialapp/staff_dashboard.html", context)

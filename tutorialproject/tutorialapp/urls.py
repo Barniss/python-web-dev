@@ -1,6 +1,6 @@
 from django.urls import path
 from . import views
-
+from django.contrib.auth.views import LogoutView
 urlpatterns = [
        path("", views.home, name="home"),
 
@@ -36,5 +36,10 @@ urlpatterns = [
     path("members/", views.member_list, name="member_list"),
     path("blog/", views.blog_list, name="blog_list"),
     path("blog/<int:pk>/", views.blog_detail, name="blog_detail"),
+    #staff register and access paths
+    path("staff/register/", views.staff_register, name="staff_register"),
+    path("staff/login/", views.StaffLoginView.as_view(), name="staff_login"),
+    path("staff/logout/", LogoutView.as_view(next_page="staff_login"), name="staff_logout"),
+    path("staff/dashboard/", views.staff_dashboard, name="staff_dashboard"),
 
 ]
