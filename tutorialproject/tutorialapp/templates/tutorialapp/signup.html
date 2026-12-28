@@ -1,5 +1,5 @@
 {% extends "tutorialapp/base.html" %}
-{% block title %}Sign Up{% endblock %}
+{% block title %}Student Sign Up{% endblock %}
 
 {% block content %}
 <style>
@@ -23,31 +23,6 @@
         text-align: center;
         color: #5a6b8a;
         margin-bottom: 1.5rem;
-    }
-
-    .role-row {
-        display: flex;
-        gap: 0.8rem;
-        margin-bottom: 1.5rem;
-    }
-
-    .role-btn {
-        flex: 1;
-        box-sizing: border-box;
-        text-align: center;
-        padding: 0.7rem;
-        border: 2px solid #c9d9f2;
-        border-radius: 8px;
-        text-decoration: none;
-        color: #0a3d91;
-        background: #f4f8ff;
-        font-weight: 600;
-    }
-
-    .role-btn.active {
-        border-color: #0a3d91;
-        background: #0a3d91;
-        color: #ffffff;
     }
 
     .signup-card p {
@@ -90,8 +65,8 @@
 </style>
 
 <div class="signup-card">
-    <h1>Create Account</h1>
-    <p class="signup-subtitle">Register as a Student or Staff Admin</p>
+    <h1>Student Sign Up</h1>
+    <p class="signup-subtitle">Create your student account to join clubs or become a club leader</p>
 
     {% if messages %}
         {% for message in messages %}
@@ -103,22 +78,7 @@
 
     <form method="post">
         {% csrf_token %}
-
-        <div style="margin-bottom:1.5rem;">
-            <span style="display:block; color:#0a3d91; font-weight:600; margin-bottom:0.5rem;">I am registering as:</span>
-            <div class="role-row">
-                <a href="?role=student" class="role-btn {% if role != 'staff' %}active{% endif %}">
-                    🎓 Student
-                </a>
-                <a href="?role=staff" class="role-btn {% if role == 'staff' %}active{% endif %}">
-                    🛡️ Staff Admin
-                </a>
-            </div>
-            <input type="hidden" name="role" value="{{ role|default:'student' }}">
-        </div>
-
         {{ form.as_p }}
-
         <button type="submit" class="btn" style="width:100%; padding:0.8rem; font-size:1rem; margin-top:1rem;">Sign Up</button>
     </form>
 

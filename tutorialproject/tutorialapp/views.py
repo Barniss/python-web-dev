@@ -8,7 +8,7 @@ from .models import (
 )
 from django.contrib.auth import login, logout, authenticate
 from django.contrib.auth.decorators import login_required
-from .forms import ProfileForm, PostForm, StudentSignUpForm, StaffSignUpForm,ClubpediaLoginForm
+from .forms import ProfileForm, PostForm, StudentSignUpForm,ClubpediaLoginForm
 from django.contrib import messages
 
 
@@ -414,28 +414,13 @@ def signup_view(request):
     if request.user.is_authenticated:
         return redirect("post_login_redirect")
 
-    role = request.POST.get("role") or request.GET.get("role") or "student"
-
     if request.method == "POST":
-        if role == "staff":
-            form = StaffSignUpForm(request.POST)
-            if form.is_valid():
-                form.save()
-                messages.success(request, "Staff Admin account created! Please log in.")
-                return redirect("login")
-        else:
-            form = StudentSignUpForm(request.POST)
-            if form.is_valid():
-                # Ensure this email/username is not already a StaffAdmin
-                email = form.cleaned_data["email"]
-                username = form.cleaned_data["username"]
-                if StaffAdmin.objects.filter(email__iexact=email).exists() or StaffAdmin.objects.filter(user__username__iexact=username).exists():
-                    form.add_error(None, "An account with this email/username already exists as a Staff Admin.")
-                else:
-                    form.save()
-                    messages.success(request, "Student account created! Please log in.")
-                    return redirect("login")
+        form = StudentSignUpForm(request.POST)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Student account created! Please log in.")
+            return redirect("login")
     else:
-        form = StaffSignUpForm() if role == "staff" else StudentSignUpForm()
+        form = StudentSignUpForm()
 
-    return render(request, "tutorialapp/signup.html", {"form": form, "role": role})
+    return render(request, "tutorialapp/signup.html", {"form": form})

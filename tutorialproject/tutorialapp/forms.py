@@ -3,7 +3,7 @@ from .models import Profile, Post
 from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth.models import User
 from django.contrib.auth.forms import UserCreationForm
-from .models import Profile, Post, RegisteredStudent, StaffAdmin
+from .models import Profile, Post, RegisteredStudent
 
 class ProfileForm(forms.ModelForm):
        class Meta:
@@ -64,43 +64,6 @@ class StudentSignUpForm(UserCreationForm):
             )
         return user
 
-
-class StaffSignUpForm(UserCreationForm):
-    name = forms.CharField(max_length=150, label="Full Name")
-    email = forms.EmailField(required=True)
-    emp_id = forms.CharField(max_length=30, label="Employee ID")
-    school_name = forms.CharField(max_length=150, required=False, label="Department / School")
-
-    class Meta:
-        model = User
-        fields = ["username", "email", "name", "emp_id", "school_name", "password1", "password2"]
-
-    def clean_email(self):
-        email = self.cleaned_data.get("email")
-        if User.objects.filter(email__iexact=email).exists():
-            raise forms.ValidationError("This email is already registered.")
-        return email
-
-    def clean_emp_id(self):
-        emp_id = self.cleaned_data.get("emp_id")
-        if StaffAdmin.objects.filter(emp_id__iexact=emp_id).exists():
-            raise forms.ValidationError("This Employee ID is already registered.")
-        return emp_id
-
-    def save(self, commit=True):
-        user = super().save(commit=False)
-        user.email = self.cleaned_data["email"]
-        user.is_staff = True
-        if commit:
-            user.save()
-            StaffAdmin.objects.create(
-                user=user,
-                emp_id=self.cleaned_data["emp_id"],
-                name=self.cleaned_data["name"],
-                email=self.cleaned_data["email"],
-                school_name=self.cleaned_data["school_name"],
-            )
-        return user
 
 # tutorialapp/forms.py
 
