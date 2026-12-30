@@ -27,6 +27,9 @@ urlpatterns = [
     path('create-profile/', views.create_profile, name='create_profile'),
     path("profiles/", views.profile_list, name="profile_list"),
     path("clubs/", views.club_list, name="club_list"),
+    # Serves every approved club: a club's page opens as soon as it is approved
+    path("clubs/<int:pk>/", views.club_detail, name="club_detail"),
+    path("clubs/", views.club_list, name="club_list"),
     path("events/", views.event_list, name="event_list"),
     path("announcements/", views.announcement_list, name="announcement_list"),
     path("students/", views.student_list, name="student_list"),

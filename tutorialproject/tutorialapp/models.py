@@ -1,5 +1,6 @@
 
 from django.contrib.auth.models import User
+from django.core.exceptions import ValidationError
 from django.db import models
 from django.utils import timezone
 
@@ -119,7 +120,6 @@ class Club(models.Model):
     email = models.EmailField(blank=True)
     contact_info = models.CharField(max_length=200, blank=True)
     logo = models.ImageField(upload_to="club_logos/", blank=True, null=True)
-    member_count = models.PositiveIntegerField(default=0)
     is_featured = models.BooleanField(default=False)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="pending")
     creation_date = models.DateField(default=timezone.now)
@@ -130,6 +130,40 @@ class Club(models.Model):
 
     def __str__(self):
         return self.name
+
+    def get_leaders(self):
+        """The people running this club, with the club leader first.
+
+        Approved ClubLeadership rows are used. If none of them has the "leader"
+        role, the club leader comes from club_leader_student, then from leader.
+        """
+        role_order = [role for role, label in ClubLeadership.ROLE_CHOICES]
+        approved = [row for row in self.leaderships.all() if row.approved]
+        approved.sort(key=lambda row: role_order.index(row.role))
+        leaders = [
+            {
+                "name": row.student.name,
+                "role": row.role,
+                "role_label": row.get_role_display(),
+                "student_id": row.student_id,
+            }
+            for row in approved
+        ]
+        if any(person["role"] == "leader" for person in leaders):
+            return leaders
+
+        student = self.club_leader_student or getattr(self.leader, "student", None)
+        if student or self.leader:
+            leaders.insert(0, {
+                "name": student.name if student else self.leader.get_full_name() or self.leader.username,
+                "role": "leader",
+                "role_label": "Club Leader",
+                "student_id": student.pk if student else None,
+            })
+        return leaders
+
+    def leader_names(self):
+        return [person["name"] for person in self.get_leaders() if person["role"] == "leader"]
 
 class ClubsInCharge(models.Model):
     # One row = one supervisor + one club.
@@ -150,6 +184,20 @@ class ClubsInCharge(models.Model):
         unique_together = ("staff_supervisor", "club_supervised")
         verbose_name = "club in charge"
         verbose_name_plural = "clubs in charge"
+
+    def clean(self):
+        super().clean()
+        if self.club_supervised_id is None:
+            return
+        # Only new or changed assignments are checked. Otherwise a supervisor
+        # could not be edited after one of their clubs is suspended.
+        unchanged = self.pk and ClubsInCharge.objects.filter(
+            pk=self.pk, club_supervised_id=self.club_supervised_id
+        ).exists()
+        if not unchanged and self.club_supervised.status != "approved":
+            raise ValidationError(
+                {"club_supervised": "Only approved clubs can be assigned to a staff admin."}
+            )
 
     def __str__(self):
         clubs = Club.objects.filter(

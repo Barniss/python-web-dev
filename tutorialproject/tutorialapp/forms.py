@@ -3,7 +3,8 @@ from django import forms
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.core.exceptions import ValidationError
 from django.db import transaction
-from .models import Profile, Post, StaffAdmin
+from django.db.models import Q
+from .models import Club, Profile, Post, StaffAdmin
 
 class ProfileForm(forms.ModelForm):
        class Meta:
@@ -62,5 +63,18 @@ class StaffLoginForm(AuthenticationForm):
             raise ValidationError("This account is not a staff admin account.")
         if not staff.approved:
             raise ValidationError("Your account is still waiting for approval.")
-# tutorialapp/forms.py
+
+
+class ClubsInChargeForm(forms.ModelForm):
+    # Used by the admin only, which fills in the model and fields itself
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # The admin leaves this field out for users with view-only permission
+        if "club_supervised" in self.fields:
+            # Offer approved clubs only, plus the club already saved on this row
+            # in case it was suspended after it was assigned
+            self.fields["club_supervised"].queryset = Club.objects.filter(
+                Q(status="approved") | Q(pk=self.instance.club_supervised_id)
+            )
+
 

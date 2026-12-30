@@ -71,6 +71,19 @@
         color: #44557a;
     }
 
+    .dash-club .leader {
+        margin-top: 0.6rem;
+    }
+
+    .dash-club .btn {
+        margin-top: 0.9rem;
+    }
+
+    .dash-club .no-page {
+        margin-top: 0.9rem;
+        font-size: 0.85rem;
+    }
+
     .dash-club .meta {
         margin-top: 0.8rem;
         padding-top: 0.8rem;
@@ -126,7 +139,6 @@
 
 <div class="dash-stats">
     <div class="dash-stat"><strong>{{ clubs|length }}</strong> Club{{ clubs|length|pluralize }} supervised</div>
-    <div class="dash-stat"><strong>{{ total_members }}</strong> Total member{{ total_members|pluralize }}</div>
 </div>
 
 <h2 class="dash-title">Clubs you supervise</h2>
@@ -138,8 +150,12 @@
         <span class="pill {{ club.status }}">{{ club.get_status_display }}</span>
         <h3>{{ club.name }}</h3>
         <p>{{ club.description|truncatewords:20 }}</p>
+        <p class="leader"><strong>Club leader:</strong> {{ club.leader_names|join:", "|default:"Not assigned yet" }}</p>
         <p class="meta">{{ club.member_count }} member{{ club.member_count|pluralize }}{% if club.email %} · <a
                 href="mailto:{{ club.email }}">{{ club.email }}</a>{% endif %}</p>
+        {% if club.status == "approved" %}
+        <a class="btn" href="{% url 'club_detail' club.pk %}">View club page</a>
+        {% endif %}
     </div>
     {% endfor %}
 </div>

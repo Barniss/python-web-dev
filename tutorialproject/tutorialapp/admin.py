@@ -1,4 +1,5 @@
 from django.contrib import admin
+from .forms import ClubsInChargeForm
 from .models import (
     Profile,
     Post,
@@ -26,6 +27,7 @@ admin.site.register(BlogPost)
 
 class ClubsInChargeInline(admin.TabularInline):
     model = ClubsInCharge
+    form = ClubsInChargeForm
     extra = 1
 
 
@@ -50,6 +52,7 @@ class StaffAdminAdmin(admin.ModelAdmin):
 
 @admin.register(ClubsInCharge)
 class ClubsInChargeAdmin(admin.ModelAdmin):
+    form = ClubsInChargeForm
     list_display = ("staff_supervisor", "club_supervised")
     list_filter = ("staff_supervisor",)
     list_select_related = ("staff_supervisor", "club_supervised")

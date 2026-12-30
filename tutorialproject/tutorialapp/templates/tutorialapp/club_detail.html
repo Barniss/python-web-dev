@@ -1,0 +1,204 @@
+{% extends "tutorialapp/base.html" %}
+{% block title %}{{ club.name }}{% endblock %}
+
+{% block content %}
+<style>
+    .club-header {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1.5rem;
+        background: linear-gradient(120deg, #0a3d91, #1e6bff);
+        color: #fff;
+        border-radius: 12px;
+        padding: 1.8rem 2rem;
+    }
+
+    .club-header img {
+        width: 90px;
+        height: 90px;
+        object-fit: cover;
+        border-radius: 50%;
+        background: #fff;
+    }
+
+    .club-header .about {
+        flex: 1 1 300px;
+    }
+
+    .club-header h1 {
+        font-size: 1.7rem;
+        overflow-wrap: anywhere;
+    }
+
+    .club-header p {
+        color: #dbe8ff;
+    }
+
+    .club-section {
+        margin-top: 2rem;
+    }
+
+    .club-section h2 {
+        color: #0a3d91;
+        margin-bottom: 0.8rem;
+    }
+
+    .club-cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        gap: 1rem;
+    }
+
+    .club-people {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 0.8rem;
+        list-style: none;
+    }
+
+    .club-cards>div,
+    .club-people>li {
+        background: #fff;
+        border: 1px solid #d6e4fb;
+        border-radius: 10px;
+        padding: 1rem;
+        overflow-wrap: anywhere;
+    }
+
+    .club-cards h3 {
+        color: #0a3d91;
+        font-size: 1.05rem;
+    }
+
+    .club-section .detail {
+        color: #5a6b8a;
+        font-size: 0.85rem;
+    }
+
+    .club-section .empty {
+        color: #44557a;
+    }
+
+    .club-locked {
+        background: #fff;
+        border: 1px dashed #c9d9f2;
+        border-radius: 10px;
+        padding: 1.2rem;
+        color: #44557a;
+    }
+
+    .pill {
+        display: inline-block;
+        background: #e3eeff;
+        color: #0a3d91;
+        font-size: 0.75rem;
+        padding: 0.2rem 0.7rem;
+        border-radius: 20px;
+    }
+</style>
+
+<div class="club-header">
+    {% if club.logo %}<img src="{{ club.logo.url }}" alt="{{ club.name }} logo">{% endif %}
+    <div class="about">
+        <span class="pill">{{ club.get_category_display }}</span>
+        <h1>{{ club.name }}</h1>
+        <p>{{ club.description }}</p>
+    </div>
+</div>
+
+{% if can_view_people %}
+<section class="club-section">
+    <h2>Club leaders</h2>
+    {% if leaders %}
+    <ul class="club-people">
+        {% for person in leaders %}
+        <li><strong>{{ person.name }}</strong><br><span class="detail">{{ person.role_label }}</span></li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <p class="empty">No leaders have been assigned yet.</p>
+    {% endif %}
+</section>
+
+<section class="club-section">
+    <h2>Members</h2>
+    {% if members %}
+    <ul class="club-people">
+        {% for member in members %}
+        <li><strong>{{ member.student.name }}</strong><br><span class="detail">Joined {{ member.joined_at|date:"M Y"
+                }}</span></li>
+        {% endfor %}
+    </ul>
+    {% if member_total > members|length %}
+    <p class="detail" style="margin-top:0.6rem;">Showing {{ members|length }} of {{ member_total }} members.</p>
+    {% endif %}
+    {% else %}
+    <p class="empty">No members yet.</p>
+    {% endif %}
+</section>
+{% else %}
+<section class="club-section">
+    <h2>Leaders and members</h2>
+    <p class="club-locked">
+        Only registered students and staff admins can see this club's leaders and members.
+        {% if not user.is_authenticated %}<a href="{% url 'staff_login' %}?next={{ request.path|urlencode }}">Staff
+            login</a>{% endif %}
+    </p>
+</section>
+{% endif %}
+
+<section class="club-section">
+    <h2>Upcoming events</h2>
+    {% if upcoming_events %}
+    <div class="club-cards">
+        {% for event in upcoming_events %}
+        <div>
+            <h3>{{ event.title }}</h3>
+            <p class="detail">📅 {{ event.date_time|date:"M d, Y · H:i" }}<br>📍 {{ event.venue }}</p>
+            <p>{{ event.description|truncatewords:30 }}</p>
+            {% if event.registration_required %}<span class="pill">Registration required</span>{% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="empty">No upcoming events.</p>
+    {% endif %}
+</section>
+
+<section class="club-section">
+    <h2>Announcements</h2>
+    {% if announcements %}
+    <div class="club-cards">
+        {% for announcement in announcements %}
+        <div>
+            <h3>{{ announcement.title }}</h3>
+            <p class="detail">{{ announcement.published_at|date:"M d, Y" }}</p>
+            {{ announcement.content|linebreaks }}
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="empty">No announcements yet.</p>
+    {% endif %}
+</section>
+
+<section class="club-section">
+    <h2>Blog posts</h2>
+    {% if blog_posts %}
+    <div class="club-cards">
+        {% for post in blog_posts %}
+        <div>
+            <h3><a href="{% url 'blog_detail' post.pk %}">{{ post.title }}</a></h3>
+            {# Authors are club leaders, so their names follow the same rule as the leaders list #}
+            <p class="detail">{{ post.date|date:"M d, Y" }}{% if can_view_people %} · {{ post.leader.name }}{% endif %}
+            </p>
+            <p>{{ post.content|truncatewords:30 }}</p>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="empty">No blog posts yet.</p>
+    {% endif %}
+</section>
+{% endblock %}

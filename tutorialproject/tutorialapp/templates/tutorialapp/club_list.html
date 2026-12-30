@@ -5,7 +5,8 @@
 <h1 style="color:#0a3d91; margin-bottom:1rem;">All Clubs</h1>
 
 <form method="get" style="margin-bottom:1.5rem;">
-    <input type="text" name="q" placeholder="Search clubs..." style="padding:0.6rem; border:1px solid #c9d9f2; border-radius:6px; width:250px;">
+    <input type="text" name="q" placeholder="Search clubs..."
+        style="padding:0.6rem; border:1px solid #c9d9f2; border-radius:6px; width:250px;">
     <button type="submit" class="btn">Search</button>
 </form>
 
@@ -17,6 +18,9 @@
         </span>
         <h3 style="color:#0a3d91; margin:0.5rem 0;">{{ club.name }}</h3>
         <p style="color:#44557a;">{{ club.description|truncatewords:20 }}</p>
+        {% if club.status == "approved" %}
+        <a class="btn" style="margin-top:0.8rem;" href="{% url 'club_detail' club.pk %}">View Club</a>
+        {% endif %}
     </div>
     {% empty %}
     <p>No clubs found.</p>

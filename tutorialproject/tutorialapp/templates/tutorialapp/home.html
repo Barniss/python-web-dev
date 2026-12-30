@@ -12,8 +12,19 @@
         margin-bottom: 3rem;
     }
 
-    .hero h1 { font-size: 2.4rem; margin-bottom: 0.7rem; }
-    .hero p { font-size: 1.1rem; opacity: 0.92; margin-bottom: 1.8rem; max-width: 600px; margin-left:auto; margin-right:auto; }
+    .hero h1 {
+        font-size: 2.4rem;
+        margin-bottom: 0.7rem;
+    }
+
+    .hero p {
+        font-size: 1.1rem;
+        opacity: 0.92;
+        margin-bottom: 1.8rem;
+        max-width: 600px;
+        margin-left: auto;
+        margin-right: auto;
+    }
 
     .hero-buttons {
         display: flex;
@@ -30,13 +41,15 @@
         padding-left: 0.8rem;
     }
 
-    .club-grid, .event-grid {
+    .club-grid,
+    .event-grid {
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
         gap: 1.3rem;
     }
 
-    .club-card, .event-card {
+    .club-card,
+    .event-card {
         background: #ffffff;
         border: 1px solid #d6e4fb;
         border-radius: 10px;
@@ -45,9 +58,16 @@
         transition: transform 0.15s;
     }
 
-    .club-card:hover, .event-card:hover { transform: translateY(-3px); }
+    .club-card:hover,
+    .event-card:hover {
+        transform: translateY(-3px);
+    }
 
-    .club-card h4, .event-card h4 { color: #0a3d91; margin-bottom: 0.4rem; }
+    .club-card h4,
+    .event-card h4 {
+        color: #0a3d91;
+        margin-bottom: 0.4rem;
+    }
 
     .club-logo {
         width: 60px;
@@ -73,7 +93,8 @@
         font-weight: 600;
     }
 
-    .club-card p, .event-card p {
+    .club-card p,
+    .event-card p {
         color: #44557a;
         font-size: 0.92rem;
         margin-bottom: 0.6rem;
@@ -145,8 +166,15 @@
         margin: 0 auto 0.8rem;
     }
 
-    .step-card h4 { color: #0a3d91; margin-bottom: 0.4rem; }
-    .step-card p { color: #44557a; font-size: 0.9rem; }
+    .step-card h4 {
+        color: #0a3d91;
+        margin-bottom: 0.4rem;
+    }
+
+    .step-card p {
+        color: #44557a;
+        font-size: 0.9rem;
+    }
 
     .stats {
         display: flex;
@@ -165,8 +193,15 @@
         box-shadow: 0 2px 6px rgba(10, 61, 145, 0.06);
     }
 
-    .stat-card h3 { color: #0a3d91; font-size: 1.9rem; }
-    .stat-card span { color: #5a6b8a; font-size: 0.9rem; }
+    .stat-card h3 {
+        color: #0a3d91;
+        font-size: 1.9rem;
+    }
+
+    .stat-card span {
+        color: #5a6b8a;
+        font-size: 0.9rem;
+    }
 
     .news-list {
         background: #ffffff;
@@ -182,7 +217,9 @@
         font-size: 0.93rem;
     }
 
-    .news-list li:last-child { border-bottom: none; }
+    .news-list li:last-child {
+        border-bottom: none;
+    }
 
     .testimonials {
         display: grid;
@@ -197,16 +234,29 @@
         padding: 1.3rem;
     }
 
-    .testimonial-card p { color: #44557a; font-style: italic; font-size: 0.92rem; margin-bottom: 0.7rem; }
-    .testimonial-card strong { color: #0a3d91; font-size: 0.9rem; }
+    .testimonial-card p {
+        color: #44557a;
+        font-style: italic;
+        font-size: 0.92rem;
+        margin-bottom: 0.7rem;
+    }
 
-    .center-btn { text-align: center; margin-top: 1.3rem; }
+    .testimonial-card strong {
+        color: #0a3d91;
+        font-size: 0.9rem;
+    }
+
+    .center-btn {
+        text-align: center;
+        margin-top: 1.3rem;
+    }
 </style>
 
 <!-- 2. HERO SECTION -->
 <section class="hero">
     <h1>Discover Your Community. Join a Club. Make an Impact.</h1>
-    <p>Your gateway to student clubs, events, and opportunities at our university. Find your passion and become part of something meaningful.</p>
+    <p>Your gateway to student clubs, events, and opportunities at our university. Find your passion and become part of
+        something meaningful.</p>
     <div class="hero-buttons">
         <a class="btn btn-outline" href="{% url 'club_list' %}">Explore Clubs</a>
         <a class="btn" style="background:#ffffff;color:#0a3d91;" href="{% url 'admin:index' %}">Register Your Club</a>
@@ -219,9 +269,9 @@
     {% for club in featured_clubs %}
     <div class="club-card">
         {% if club.logo %}
-            <img src="{{ club.logo.url }}" alt="{{ club.name }}" class="club-logo">
+        <img src="{{ club.logo.url }}" alt="{{ club.name }}" class="club-logo">
         {% else %}
-            <div class="club-logo">🎓</div>
+        <div class="club-logo">🎓</div>
         {% endif %}
         <span class="badge">{{ club.get_category_display }}</span>
         <h4>{{ club.name }}</h4>
@@ -231,7 +281,9 @@
             {% if club.leader %} · 👤 {{ club.leader.username }}{% endif %}
         </div>
         <div class="card-actions">
-            <a class="btn btn-sm" href="{% url 'club_list' %}?q={{ club.name }}">View Club</a>
+            <a class="btn btn-sm"
+                href="{% if club.status == 'approved' %}{% url 'club_detail' club.pk %}{% else %}{% url 'club_list' %}?q={{ club.name }}{% endif %}">View
+                Club</a>
             <a class="btn btn-sm btn-outline" href="{% url 'admin:index' %}">Join Club</a>
         </div>
     </div>

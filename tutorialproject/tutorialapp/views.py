@@ -1,5 +1,6 @@
 
 from django.contrib.auth.models import User
+from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
 
 from django.contrib import messages
@@ -11,6 +12,11 @@ from .models import (
     Club, Profile, Post, Event, Announcement,
     RegisteredStudent, StaffAdmin, ClubLeadership, ClubsInCharge, ClubMember, BlogPost,
 )
+
+# Pending, rejected and former members are not counted
+APPROVED_MEMBERS = Count("members", filter=Q(members__status="approved"), distinct=True)
+
+
 def user_list(request):
        # select_related("profile") loads each user's profile
        # in the same database query
@@ -143,11 +149,28 @@ def create_profile(request):
     return render(request, 'tutorialapp/create_profile.html', {'form': form})
 
 
+def count_club_leaders():
+    """People who lead a club, in any role. Someone leading two clubs counts once."""
+    clubs = Club.objects.select_related(
+        "leader__student", "club_leader_student"
+    ).prefetch_related("leaderships__student")
+    people = set()
+    for club in clubs:
+        for person in club.get_leaders():
+            if person["student_id"]:
+                people.add(("student", person["student_id"]))
+            else:  # the club's leader is a user without a student record
+                people.add(("user", club.leader_id))
+    return len(people)
+
+
 def home(request):
     # Featured clubs (fall back to all clubs if none marked featured)
-    featured_clubs = Club.objects.filter(is_featured=True)[:6]
+    # Django ignores the model's default ordering when counting, so sort here
+    clubs = Club.objects.annotate(approved_members=APPROVED_MEMBERS).order_by("name")
+    featured_clubs = clubs.filter(is_featured=True)[:6]
     if not featured_clubs:
-        featured_clubs = Club.objects.all()[:6]
+        featured_clubs = clubs[:6]
 
     # Upcoming events (today or later)
     from django.utils import timezone
@@ -173,9 +196,9 @@ def home(request):
     # Statistics
     stats = {
         "total_clubs": Club.objects.count(),
-        "total_members": Profile.objects.count(),
+        "total_members": ClubMember.objects.filter(status="approved").values("student").distinct().count(),
         "upcoming_events": Event.objects.filter(date_time__gte=timezone.now()).count(),
-        "active_leaders": Club.objects.exclude(leader__isnull=True).values("leader").distinct().count(),
+        "active_leaders": count_club_leaders(),
     }
 
     context = {
@@ -204,6 +227,43 @@ def club_list(request):
         "search_query": q,
     }
     return render(request, "tutorialapp/club_list.html", context)
+
+
+def can_view_club_people(user):
+    # Student admins are registered students too
+    if not user.is_authenticated:
+        return False
+    return (
+        user.is_superuser
+        or RegisteredStudent.objects.filter(user=user).exists()
+        or is_approved_staff(user)
+    )
+
+
+def club_detail(request, pk):
+    from django.utils import timezone
+    # Clubs that are pending, rejected or suspended have no page
+    club = get_object_or_404(Club, pk=pk, status="approved")
+    context = {
+        "club": club,
+        "upcoming_events": club.events.filter(date_time__gte=timezone.now()),
+        "announcements": club.announcements.all()[:5],
+        "blog_posts": club.blog_posts.select_related("leader")[:5],
+        "can_view_people": can_view_club_people(request.user),
+    }
+    # Names are only loaded for people who are allowed to see them
+    if context["can_view_people"]:
+        leaders = club.get_leaders()
+        leader_ids = [person["student_id"] for person in leaders if person["student_id"]]
+        members = (
+            club.members.filter(status="approved")
+            .exclude(student_id__in=leader_ids)
+            .select_related("student")
+        )
+        context["leaders"] = leaders
+        context["members"] = members[:10]
+        context["member_total"] = members.count()
+    return render(request, "tutorialapp/club_detail.html", context)
 
 
 def event_list(request):
@@ -282,10 +342,15 @@ def is_approved_staff(user):
 @user_passes_test(is_approved_staff, login_url="staff_login")
 def staff_dashboard(request):
     staff = request.user.staff_profile
-    clubs = Club.objects.filter(supervisors__staff_supervisor=staff)
+    clubs = (
+        Club.objects.filter(supervisors__staff_supervisor=staff)
+        .select_related("leader__student", "club_leader_student")
+        .prefetch_related("leaderships__student")
+        .annotate(approved_members=APPROVED_MEMBERS)
+        .order_by("name")
+    )
     context = {
         "staff": staff,
         "clubs": clubs,
-        "total_members": sum(club.member_count for club in clubs),
     }
     return render(request, "tutorialapp/staff_dashboard.html", context)
