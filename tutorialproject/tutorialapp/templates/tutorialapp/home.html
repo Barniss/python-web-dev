@@ -203,6 +203,23 @@
     .center-btn { text-align: center; margin-top: 1.3rem; }
 </style>
 
+{% if is_club_leadership %}
+<section style="background:#ffffff; border:2px solid #0a3d91; border-radius:10px; padding:1.2rem 1.5rem; margin-bottom:1.8rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; box-shadow: 0 2px 8px rgba(10, 61, 145, 0.08);">
+    <div>
+        <h3 style="color:#0a3d91; margin-bottom:0.3rem;">Welcome, {{ student.name }} ({{ student.reg_no }})</h3>
+        <p style="color:#5a6b8a; font-size:0.9rem; margin:0;">
+            You are an approved club leadership member:
+            {% for lr in leadership_roles %}
+                <span style="background:#e3eeff; color:#0a3d91; padding:0.15rem 0.6rem; border-radius:20px; font-size:0.8rem; font-weight:600; display:inline-block; margin-left:0.3rem;">
+                    {{ lr.club.name }} ({{ lr.get_role_display }})
+                </span>
+            {% endfor %}
+        </p>
+    </div>
+    <a class="btn" href="{% url 'leader_home' %}">🛡️ Go to Leader Portal</a>
+</section>
+{% endif %}
+
 <!-- 2. HERO SECTION -->
 <section class="hero">
     <h1>Discover Your Community. Join a Club. Make an Impact.</h1>

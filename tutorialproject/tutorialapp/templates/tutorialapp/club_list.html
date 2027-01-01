@@ -2,11 +2,27 @@
 {% block title %}All Clubs{% endblock %}
 
 {% block content %}
-<h1 style="color:#0a3d91; margin-bottom:1rem;">All Clubs</h1>
+<h1 style="color:#0a3d91; margin-bottom:1rem;">Explore Clubs</h1>
 
-<form method="get" style="margin-bottom:1.5rem;">
-    <input type="text" name="q" placeholder="Search clubs..." style="padding:0.6rem; border:1px solid #c9d9f2; border-radius:6px; width:250px;">
-    <button type="submit" class="btn">Search</button>
+<form method="get" style="background:#fff; border:1px solid #d6e4fb; border-radius:10px; padding:1rem; margin-bottom:1.5rem; display:flex; gap:0.8rem; flex-wrap:wrap; align-items:center;">
+    <input type="text" name="q" value="{{ search_query }}" placeholder="Search clubs..."
+           style="padding:0.6rem; border:1px solid #c9d9f2; border-radius:6px; min-width:200px;">
+
+    <select name="category" style="padding:0.6rem; border:1px solid #c9d9f2; border-radius:6px;">
+        <option value="">All Categories</option>
+        {% for key, label in categories %}
+            <option value="{{ key }}" {% if selected_category == key %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+    </select>
+
+    <select name="sort" style="padding:0.6rem; border:1px solid #c9d9f2; border-radius:6px;">
+        <option value="name" {% if sort == 'name' %}selected{% endif %}>Sort: Name (A–Z)</option>
+        <option value="members" {% if sort == 'members' %}selected{% endif %}>Sort: Most Members</option>
+        <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Sort: Newest</option>
+    </select>
+
+    <button type="submit" class="btn">Apply</button>
+    <a href="{% url 'club_list' %}" class="btn btn-outline">Reset</a>
 </form>
 
 <div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:1rem;">
@@ -17,9 +33,23 @@
         </span>
         <h3 style="color:#0a3d91; margin:0.5rem 0;">{{ club.name }}</h3>
         <p style="color:#44557a;">{{ club.description|truncatewords:20 }}</p>
+        <p style="font-size:0.85rem; color:#5a6b8a;">👥 {{ club.member_count }} members</p>
+        <a class="btn btn-sm" style="padding:0.35rem 0.8rem; font-size:0.85rem;" href="{% url 'club_detail' club.pk %}">View Club</a>
     </div>
     {% empty %}
     <p>No clubs found.</p>
     {% endfor %}
 </div>
+
+{% if page_obj.has_other_pages %}
+<div style="text-align:center; margin-top:1.5rem;">
+    {% if page_obj.has_previous %}
+        <a class="btn btn-outline" href="?page={{ page_obj.previous_page_number }}&q={{ search_query }}&category={{ selected_category }}&sort={{ sort }}">← Previous</a>
+    {% endif %}
+    <span style="margin:0 0.8rem; color:#0a3d91; font-weight:600;">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}
+        <a class="btn btn-outline" href="?page={{ page_obj.next_page_number }}&q={{ search_query }}&category={{ selected_category }}&sort={{ sort }}">Next →</a>
+    {% endif %}
+</div>
+{% endif %}
 {% endblock %}

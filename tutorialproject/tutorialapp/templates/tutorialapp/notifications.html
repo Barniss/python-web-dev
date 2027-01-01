@@ -1,0 +1,18 @@
+{% extends "tutorialapp/base.html" %}
+{% block title %}Notifications{% endblock %}
+
+{% block content %}
+<h1 style="color:#0a3d91; margin-bottom:1rem;">Notifications</h1>
+{% if notifications %}
+<ul style="list-style:none; padding:0;">
+    {% for n in notifications %}
+    <li style="background:#fff; border:1px solid #d6e4fb; border-radius:10px; padding:0.9rem 1.2rem; margin-bottom:0.6rem;">
+        <p style="margin:0; color:#1a2b4a;">{{ n.message }}</p>
+        <span style="font-size:0.8rem; color:#5a6b8a;">{{ n.created_at|date:"M d, Y H:i" }}</span>
+    </li>
+    {% endfor %}
+</ul>
+{% else %}
+<p style="color:#5a6b8a;">No notifications yet.</p>
+{% endif %}
+{% endblock %}

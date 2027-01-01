@@ -1,0 +1,84 @@
+{% extends "tutorialapp/base.html" %}
+{% block title %}{{ club.name }}{% endblock %}
+
+{% block content %}
+<div style="background:#fff; border:1px solid #d6e4fb; border-radius:12px; padding:1.8rem; margin-bottom:1.5rem;">
+    <div style="display:flex; gap:1.2rem; align-items:center; flex-wrap:wrap;">
+        {% if club.logo %}
+            <img src="{{ club.logo.url }}" alt="{{ club.name }}" style="width:80px; height:80px; border-radius:50%; object-fit:cover;">
+        {% else %}
+            <div style="width:80px; height:80px; border-radius:50%; background:#e3eeff; color:#0a3d91; display:flex; align-items:center; justify-content:center; font-size:2rem;">🎓</div>
+        {% endif %}
+        <div>
+            <span style="background:#e3eeff; color:#0a3d91; font-size:0.8rem; padding:0.2rem 0.7rem; border-radius:20px;">
+                {{ club.get_category_display }}
+            </span>
+            <h1 style="color:#0a3d91; margin-top:0.3rem;">{{ club.name }}</h1>
+            <p style="color:#5a6b8a; font-size:0.9rem;">👥 {{ club.member_count }} members · 📅 Created {{ club.creation_date|date:"M d, Y" }}</p>
+        </div>
+    </div>
+    <p style="margin-top:1rem; color:#1a2b4a;">{{ club.description }}</p>
+    {% if club.email %}<p style="font-size:0.9rem; color:#5a6b8a;">✉️ {{ club.email }}</p>{% endif %}
+    {% if club.contact_info %}<p style="font-size:0.9rem; color:#5a6b8a;">📞 {{ club.contact_info }}</p>{% endif %}
+
+    {% if user.is_authenticated and user.student %}
+        <div style="margin-top:1.2rem;">
+            {% if membership %}
+                <p style="font-weight:600; color:#0a3d91; margin-bottom:0.5rem;">Your Status: {{ membership.get_status_display }}</p>
+                {% if membership.status == "approved" %}
+                    <form method="post" action="{% url 'leave_club' membership.pk %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-outline">Leave Club</button>
+                    </form>
+                {% endif %}
+            {% else %}
+                <form method="post" action="{% url 'join_club' club.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn">Join Club</button>
+                </form>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+
+<h2 style="color:#0a3d91; border-left:5px solid #1e6bff; padding-left:0.8rem; margin-bottom:1rem;">Club Leaders</h2>
+<div style="background:#fff; border:1px solid #d6e4fb; border-radius:10px; padding:1rem; margin-bottom:1.5rem;">
+    {% for l in leaders %}
+        <span style="background:#e3eeff; color:#0a3d91; padding:0.2rem 0.7rem; border-radius:20px; margin-right:0.5rem; font-size:0.85rem;">
+            {{ l.student.name }} ({{ l.get_role_display }})
+        </span>
+    {% empty %}
+        <p style="color:#5a6b8a;">No leaders listed yet.</p>
+    {% endfor %}
+</div>
+
+<h2 style="color:#0a3d91; border-left:5px solid #1e6bff; padding-left:0.8rem; margin-bottom:1rem;">Upcoming Events</h2>
+{% if events %}
+<ul style="list-style:none; padding:0; margin-bottom:1.5rem;">
+    {% for e in events %}
+    <li style="background:#fff; border:1px solid #d6e4fb; border-radius:10px; padding:0.9rem; margin-bottom:0.6rem;">
+        <strong style="color:#0a3d91;">{{ e.title }}</strong> — {{ e.date_time|date:"M d, Y H:i" }} · 📍 {{ e.venue }}
+        <p style="color:#44557a; font-size:0.9rem;">{{ e.description|truncatewords:20 }}</p>
+    </li>
+    {% endfor %}
+</ul>
+{% else %}
+<p style="color:#5a6b8a; margin-bottom:1.5rem;">No upcoming events for this club.</p>
+{% endif %}
+
+<h2 style="color:#0a3d91; border-left:5px solid #1e6bff; padding-left:0.8rem; margin-bottom:1rem;">Announcements</h2>
+{% if announcements %}
+<ul style="list-style:none; padding:0; margin-bottom:1.5rem;">
+    {% for a in announcements %}
+    <li style="background:#fff; border:1px solid #d6e4fb; border-radius:10px; padding:0.9rem; margin-bottom:0.6rem;">
+        <strong style="color:#0a3d91;">{{ a.title }}</strong> — {{ a.published_at|date:"M d, Y" }}
+        <p style="color:#44557a; font-size:0.9rem;">{{ a.content }}</p>
+    </li>
+    {% endfor %}
+</ul>
+{% else %}
+<p style="color:#5a6b8a; margin-bottom:1.5rem;">No announcements yet.</p>
+{% endif %}
+
+<a class="btn btn-outline" href="{% url 'club_list' %}">← Back to All Clubs</a>
+{% endblock %}

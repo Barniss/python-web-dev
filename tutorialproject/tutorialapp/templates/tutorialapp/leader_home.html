@@ -7,6 +7,8 @@
         <h1 style="color:#0a3d91; margin-bottom:0.2rem;">Club Leadership Portal</h1>
         <p style="color:#5a6b8a;">Welcome, <strong>{{ student.name }}</strong> ({{ student.reg_no }})</p>
     </div>
+       <a class="btn" href="{% url 'leader_create_event' %}">+ Create Event</a>
+       <a class="btn" href="{% url 'leader_create_announcement' %}">+ Publish Announcement</a>
     <a class="btn" href="{% url 'student_home' %}">→ Go to My Student Account</a>
 </div>
 

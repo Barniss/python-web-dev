@@ -154,6 +154,13 @@ class Club(models.Model):
 
     def __str__(self):
         return self.name
+    def clean(self):
+      if not self.leader and not self.club_leader_student:
+        raise ValidationError("A club must have a leader.")
+
+    def save(self, *args, **kwargs):
+        self.clean()
+        super().save(*args, **kwargs)
 
 
 class ClubLeadership(models.Model):
@@ -186,10 +193,24 @@ class ClubLeadership(models.Model):
         ordering = ["club", "role"]
 
     def clean(self):
-        if self.student_id and not self.student.user_id:
-            raise ValidationError({
-                "student": "This student is not linked to a User account."
-            })
+        if self.student_id:
+            if not self.student.user_id:
+                raise ValidationError({
+                    "student": "This student is not linked to a User account."
+                })
+            
+            # New rule: must be an approved member of the club
+            if self.club_id:
+                is_member = ClubMember.objects.filter(
+                    student=self.student,
+                    club=self.club,
+                    status="approved"
+                ).exists()
+                
+                if not is_member:
+                    raise ValidationError({
+                        "student": "This student must be an approved member of the club before becoming a club leader."
+                    })
 
     def save(self, *args, **kwargs):
         self.clean()
@@ -302,3 +323,19 @@ class BlogPost(models.Model):
 
     def __str__(self):
         return self.title
+
+class Notification(models.Model):
+    student = models.ForeignKey(
+        RegisteredStudent,
+        on_delete=models.CASCADE,
+        related_name="notifications",
+    )
+    message = models.CharField(max_length=300)
+    is_read = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"Notification for {self.student.name}: {self.message[:30]}"

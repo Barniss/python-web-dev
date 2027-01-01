@@ -1,0 +1,242 @@
+{% extends "tutorialapp/base.html" %}
+{% block title %}My Profile - {{ student.name }}{% endblock %}
+
+{% block content %}
+<style>
+    .profile-header {
+        background: linear-gradient(135deg, #0a3d91, #1e6bff);
+        color: #ffffff;
+        border-radius: 12px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+        flex-wrap: wrap;
+    }
+
+    .avatar-circle {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background: #ffffff;
+        color: #0a3d91;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        font-weight: bold;
+        flex-shrink: 0;
+    }
+
+    .profile-header h1 {
+        margin-bottom: 0.2rem;
+        font-size: 1.8rem;
+    }
+
+    .profile-header p {
+        opacity: 0.92;
+        font-size: 0.95rem;
+    }
+
+    .section-title {
+        color: #0a3d91;
+        font-size: 1.35rem;
+        margin: 2rem 0 1rem;
+        border-left: 5px solid #1e6bff;
+        padding-left: 0.8rem;
+    }
+
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .info-card {
+        background: #ffffff;
+        border: 1px solid #d6e4fb;
+        border-radius: 10px;
+        padding: 1rem 1.2rem;
+        box-shadow: 0 2px 6px rgba(10, 61, 145, 0.05);
+    }
+
+    .info-card .label {
+        font-size: 0.8rem;
+        color: #5a6b8a;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        font-weight: 600;
+    }
+
+    .info-card .value {
+        font-size: 1.05rem;
+        color: #0a3d91;
+        font-weight: 600;
+        margin-top: 0.25rem;
+    }
+
+    .badge {
+        display: inline-block;
+        padding: 0.2rem 0.7rem;
+        border-radius: 20px;
+        font-size: 0.78rem;
+        font-weight: 600;
+    }
+
+    .badge-approved { background: #d4f8e8; color: #067647; }
+    .badge-pending { background: #fff4d6; color: #9a6700; }
+    .badge-rejected { background: #ffe6e6; color: #a10000; }
+    .badge-left { background: #eef1f6; color: #5a6b8a; }
+
+    .empty-box {
+        background: #ffffff;
+        border: 1px dashed #c9d9f2;
+        border-radius: 10px;
+        padding: 1.2rem;
+        color: #5a6b8a;
+        font-size: 0.92rem;
+    }
+
+    .profile-actions {
+        margin-top: 2rem;
+        display: flex;
+        gap: 0.8rem;
+        flex-wrap: wrap;
+    }
+</style>
+
+<!-- Header -->
+<div class="profile-header">
+    <div class="avatar-circle">
+        {{ student.name|slice:":1"|upper }}
+    </div>
+    <div>
+        <h1>{{ student.name }}</h1>
+        <p>📋 Reg No: {{ student.reg_no }} · 🎓 {{ student.school_name|default:"School not set" }}</p>
+        <p>👤 Username: {{ request.user.username }}</p>
+        
+    </div>
+    
+    <a class="btn" href="{% url 'edit_profile' %}">Edit Profile</a>
+</div>
+<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; margin-bottom:1rem;">
+    <div style="display:flex; gap:0.8rem; flex-wrap:wrap;">
+        <div class="info-card" style="min-width:140px; text-align:center;">
+            <div class="value">{{ approved_count }}</div>
+            <div class="label">Approved Clubs</div>
+        </div>
+        <div class="info-card" style="min-width:140px; text-align:center;">
+            <div class="value">{{ pending_count }}</div>
+            <div class="label">Pending Requests</div>
+        </div>
+        <div class="info-card" style="min-width:140px; text-align:center;">
+            <div class="value">{{ leadership_count }}</div>
+            <div class="label">Leadership Roles</div>
+        </div>
+    </div>
+</div>
+
+<!-- Personal Information -->
+<h2 class="section-title">Personal Information</h2>
+<div class="info-grid">
+    <div class="info-card">
+        <div class="label">Full Name</div>
+        <div class="value">{{ student.name }}</div>
+    </div>
+    <div class="info-card">
+        <div class="label">Registration Number</div>
+        <div class="value">{{ student.reg_no }}</div>
+    </div>
+    <div class="info-card">
+        <div class="label">Email</div>
+        <div class="value">{{ student.email|default:request.user.email|default:"—" }}</div>
+    </div>
+    <div class="info-card">
+        <div class="label">School / Faculty</div>
+        <div class="value">{{ student.school_name|default:"—" }}</div>
+    </div>
+    <div class="info-card">
+        <div class="label">Member Since</div>
+        <div class="value">{{ student.created_at|date:"M d, Y" }}</div>
+    </div>
+</div>
+
+<!-- Club Memberships -->
+<h2 class="section-title">My Club Memberships</h2>
+{% if memberships %}
+<table>
+    <tr>
+        <th>Club Name</th>
+        <th>Category</th>
+        <th>Status</th>
+        <th>Joined Date</th>
+        <th>Action</th>
+    </tr>
+    {% for m in memberships %}
+    <tr>
+        <td>{{ m.club.name }}</td>
+        <td>{{ m.club.get_category_display }}</td>
+        <td>
+            {% if m.status == "approved" %}
+                <span class="badge badge-approved">Approved</span>
+            {% elif m.status == "pending" %}
+                <span class="badge badge-pending">Pending</span>
+            {% elif m.status == "rejected" %}
+                <span class="badge badge-rejected">Rejected</span>
+            {% else %}
+                <span class="badge badge-left">{{ m.get_status_display }}</span>
+            {% endif %}
+        </td>
+        <td>{{ m.joined_at|date:"M d, Y" }}</td>
+        <td>
+           {% if m.status == "approved" %}
+               <form method="post" action="{% url 'leave_club' m.pk %}" style="display:inline;">
+                  {% csrf_token %}
+                 <button type="submit" class="btn btn-outline" style="padding:0.25rem 0.6rem; font-size:0.8rem;">Leave</button>
+               </form>
+            {% endif %}
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+{% else %}
+<div class="empty-box">You have not joined any club yet. Go to <a href="{% url 'club_list' %}">Explore Clubs</a> to find one!</div>
+{% endif %}
+
+<!-- Leadership Roles -->
+<h2 class="section-title">My Leadership Roles</h2>
+{% if leaderships %}
+<table>
+    <tr>
+        <th>Club Name</th>
+        <th>Role</th>
+        <th>Status</th>
+        <th>Appointed Date</th>
+    </tr>
+    {% for l in leaderships %}
+    <tr>
+        <td>{{ l.club.name }}</td>
+        <td>{{ l.get_role_display }}</td>
+        <td>
+            {% if l.approved %}
+                <span class="badge badge-approved">Approved</span>
+            {% else %}
+                <span class="badge badge-pending">Pending</span>
+            {% endif %}
+        </td>
+        <td>{{ l.appointed_at|date:"M d, Y" }}</td>
+    </tr>
+    {% endfor %}
+</table>
+{% else %}
+<div class="empty-box">You do not hold any club leadership role yet.</div>
+{% endif %}
+
+<!-- Quick Actions -->
+<div class="profile-actions">
+    <a class="btn" href="{% url 'student_home' %}">← Back to Student Home</a>
+    <a class="btn btn-outline" href="{% url 'club_list' %}">Explore Clubs</a>
+</div>
+{% endblock %}

@@ -10,6 +10,7 @@ from .models import (
     Announcement,
     Event,
     BlogPost,
+    Notification,
 )
 
 admin.site.register(Profile)
@@ -22,3 +23,4 @@ admin.site.register(ClubMember)
 admin.site.register(Announcement)
 admin.site.register(Event)
 admin.site.register(BlogPost)
+admin.site.register(Notification)

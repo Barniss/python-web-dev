@@ -44,4 +44,12 @@ urlpatterns = [
     path("leader/deny/<int:member_id>/", views.deny_member, name="deny_member"),
     path("student/home/", views.student_home, name="student_home"),
     path("signup/", views.signup_view, name="signup"),
+    path("my-profile/", views.my_profile, name="my_profile"),
+    path("clubs/<int:pk>/", views.club_detail, name="club_detail"),
+    path("clubs/<int:club_id>/join/", views.join_club, name="join_club"),
+    path("membership/<int:membership_id>/leave/", views.leave_club, name="leave_club"),
+    path("leader/events/create/", views.leader_create_event, name="leader_create_event"),
+    path("leader/announcements/create/", views.leader_create_announcement, name="leader_create_announcement"),
+    path("my-profile/edit/", views.edit_profile, name="edit_profile"),
+    path("notifications/", views.notifications_list, name="notifications_list"),
 ]

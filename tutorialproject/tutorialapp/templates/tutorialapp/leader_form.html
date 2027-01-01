@@ -1,0 +1,16 @@
+{% extends "tutorialapp/base.html" %}
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div style="max-width:600px; margin:2rem auto; background:#fff; border:1px solid #d6e4fb; border-radius:12px; padding:2rem;">
+    <h1 style="color:#0a3d91; margin-bottom:1rem;">{{ title }}</h1>
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <div style="margin-top:1rem; display:flex; gap:0.8rem;">
+            <button type="submit" class="btn">Save</button>
+            <a class="btn btn-outline" href="{% url cancel_url %}">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
